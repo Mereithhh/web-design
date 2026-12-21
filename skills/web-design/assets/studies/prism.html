@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棱镜电台</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:#fd6326;color:#181420}
+header,footer{position:absolute;inset:4% 5% auto;font:bold 13px Menlo,monospace;letter-spacing:.06em}
+footer{top:auto;bottom:4%}
+@media(max-aspect-ratio:1){footer{color:#1b1124;text-shadow:0 0 3px #ffdd84,0 0 6px #ffdd84}footer span:first-child{visibility:hidden}}
+section{width:min(342px,88%);position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);padding:18px 23px 21px;color:white;touch-action:none;user-select:none;cursor:grab;text-shadow:0 1px 7px #1f172d80}
+section:active{cursor:grabbing}
+hr{width:40px;border:2px solid #fffd;border-radius:9px;margin:0 auto 10px}
+h2{font-weight:550;letter-spacing:-.04em;font-size:25px}
+p{font:12px Menlo,monospace}
+nav{display:flex;justify-content:center;align-items:center;gap:20px;margin:10px auto}
+button{font-size:19px;width:48px;height:48px;border-radius:50%}
+#listen{color:#252326;background:white}
+input{width:100%;cursor:pointer}
+@media(max-height:440px){section{top:50%;padding:10px 18px}footer{display:none}nav{margin:0}h2{font-size:18px}}
+</style>
+<body>
+<img id="still" hidden src="preview/prism.webp" alt="棱镜电台">
+<canvas></canvas><header class="row"><b>◍　RADIO FORMA</b><span>FM　108</span></header>
+<section><hr><div class="row"><h2>Coral FM</h2><p>01 / 03</p></div>
+<nav><button aria-label="上一首">◀◀</button><button id="listen" aria-label="播放">▶</button><button aria-label="下一首">▶▶</button></nav>
+<div class="row"><span>−</span><input aria-label="音量" type="range" min="0" max="100" value="40"><span>+</span></div></section>
+<footer class="row"><span>ANALOG SERIES</span><span>拖动播放器</span></footer>
+<script src="motion/stage.js"></script>
+<script src="motion/shader.js"></script>
+<script>
+const art=document.createElement('canvas'),ctx=art.getContext('2d'),panel=$('section')
+const tracks=[['Coral FM','#ff7242','#fcdd84',220],['Lunar Tide','#b490ee','#ffd5ea',165],['After Rain','#84c5ae','#e2ff86',196]]
+let index=0,audio,level,playing=false,beat=0,timer,x=.5,y=.61,dx,dy,dirty=true
+function note(){
+ const f=tracks[index][3],seq=[1,1.5,2,1.25,1.5,1.125,1.875,1.25]
+ const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime
+ o.type=index===2?'triangle':'sine';o.frequency.value=f*seq[beat++%8]
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.18,now+.04);g.gain.exponentialRampToValueAtTime(.0001,now+1.6)
+ o.connect(g).connect(level);o.start();o.stop(now+1.61)
+ timer=setTimeout(note,[360,535,427][index])
+}
+const listen=$('#listen')
+listen.onclick=()=>{
+ if(!audio){audio=new AudioContext();level=audio.createGain();level.connect(audio.destination);level.gain.value=$('input').value/100}
+ playing=!playing
+ if(playing){audio.resume();note()}else{clearTimeout(timer);audio.suspend()}
+ listen.textContent=playing?'Ⅱ':'▶';listen.setAttribute('aria-label',playing?'暂停':'播放')
+ running=playing&&!reduce;refresh()
+}
+$('input').oninput=e=>{if(level)level.gain.setTargetAtTime(e.target.value/100,audio.currentTime,.03)}
+function track(n){
+ index=(index+n+3)%3;beat=0;dirty=true
+ $('h2').textContent=tracks[index][0];$('p').textContent='0'+(index+1)+' / 03';refresh()
+}
+$('nav button').onclick=()=>track(-1)
+$('nav button:last-child').onclick=()=>track(1)
+function place(){
+ const w=panel.offsetWidth/2,h=panel.offsetHeight/2
+ panel.style.left=clamp(x*innerWidth,w,innerWidth-w)+'px'
+ panel.style.top=clamp(y*innerHeight,h,innerHeight-h)+'px'
+}
+drag(panel,e=>{dx=e.clientX-panel.offsetLeft;dy=e.clientY-panel.offsetTop},e=>{
+ x=(e.clientX-dx)/innerWidth;y=(e.clientY-dy)/innerHeight;place()
+})
+for(const el of panel.querySelectorAll('button,input'))el.onpointerdown=e=>e.stopPropagation()
+function poster(){
+ const w=art.width=canvas.width,h=art.height=canvas.height
+ ctx.fillStyle=tracks[index][2];ctx.fillRect(0,0,w,h)
+ ctx.fillStyle=tracks[index][1]
+ ctx.beginPath();ctx.arc(.59*w,.5*h,.46*h,0,7);ctx.fill()
+ ctx.fillStyle='#191523';ctx.textAlign='center'
+ ctx.font='bold '+Math.min(w*.308,h*.46)+'px Helvetica,Arial'
+ ctx.fillText('WAVE',w/2,h*.55)
+ ctx.beginPath()
+ for(let i=-16;i<=16;i++){
+  ctx.beginPath();ctx.strokeStyle=i%2?'#fff4cf':'#1c1b28';ctx.lineWidth=h*.009
+  ctx.moveTo(-.1*w,.48*h+i*h*.011)
+  ctx.bezierCurveTo(w*.45,1.34*h+i*h*.011,w*.61,.28*h+i*h*.011,w*1.12,.82*h+i*h*.011);ctx.stroke()
+ }
+ dirty=false;art.dirty=true
+}
+running=false
+shade(`
+uniform vec2 center,box;
+float dist(vec2 p){
+ vec2 q=abs(p)-box+31.;
+ return length(max(q,0.))+min(max(q.x,q.y),0.)-31.;
+}
+vec3 scene(vec2 uv){
+ vec2 p=uv*res-center;
+ float d=dist(p);
+ vec3 bg=texture2D(photo,uv).rgb;
+ if(d>0.)return bg*(1.-.33*exp(-max(0.,dist(p+vec2(0.,9.)))*.057));
+ vec2 e=vec2(.7,0.);
+ vec2 n=normalize(vec2(dist(p+e)-dist(p-e),dist(p+e.yx)-dist(p-e.yx))+.0001);
+ float edge=exp(d*.07);
+ vec2 coord=uv-(p*.08+n*(22.*edge+2.*sin(time*1.7)))/res;
+ vec3 col=vec3(texture2D(photo,coord+n*edge*.009).r,texture2D(photo,coord).g,texture2D(photo,coord-n*edge*.009).b);
+ col=mix(col,vec3(.09,.065,.13),.6);
+ col+=.1*(.5+.5*p.y/box.y);
+ float light=abs(dot(n,normalize(vec2(-.65,.84))));
+ col+=pow(light,4.)*(.52*edge+.58*exp(d*.65));
+ return col+.34*smoothstep(-2.,0.,d);
+}`,({gl,loc,resized})=>{
+ if(resized)place()
+ if(resized||dirty)poster()
+ const r=canvas.width/innerWidth
+ gl.uniform2f(loc('center'),panel.offsetLeft*r,(innerHeight-panel.offsetTop)*r)
+ gl.uniform2f(loc('box'),panel.offsetWidth*.5*r,panel.offsetHeight*.5*r)
+},art)
+</script>
+</body></html>

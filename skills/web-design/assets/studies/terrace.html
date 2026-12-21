@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小岛茶园</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:radial-gradient(ellipse at 50% 55%,#fffce0,#edebcb 48%,#cedec7);color:#234934}
+header,footer{position:absolute;inset:4% 5% auto;font:12px Menlo,monospace;letter-spacing:.13em}
+main{position:absolute;top:14%;left:5%;pointer-events:none}
+h1{font:italic clamp(55px,8vw,125px)/.87 Georgia,serif;letter-spacing:-.065em}
+p{margin-top:20px;font:15px serif;letter-spacing:.24em}
+footer{top:auto;bottom:4%;background:#f8f6e7ed;border-radius:3px;padding:12px 19px}
+input{flex:1;min-width:40px}
+button{min-height:36px}
+#next{font-size:14px}
+@media(max-aspect-ratio:1){main{top:13%}h1 br{display:none}h1{font-size:14vw}p{margin-top:10px}footer{letter-spacing:0;padding:6px 12px}}
+@media(max-height:460px){main{top:20%}h1{font-size:49px}}
+</style>
+<body>
+<img id="still" hidden src="preview/terrace.webp" alt="小岛茶园">
+<canvas></canvas>
+<header class="row"><b>茶 屿　／　CHA YU</b><button id="play"></button></header>
+<main><h1>Tea <br>Island</h1><p id="chapter"></p></main>
+<footer class="row"><span id="num"></span><input type="range" aria-label="环岛进度" min="0" max="1000" value="0"><button id="next">下一站 →</button></footer>
+<script src="motion/stage.js"></script>
+<script src="motion/three.js"></script>
+<script src="motion/model.js"></script>
+<script>
+diorama(({T,scene,cam,mesh,part,cyl,box,bush,random,batch})=>{
+ const farm=part(scene),pi=Math.PI,cream=0xffefd1,red=0xc34423,dark=0x374034
+ const radial=(g,a,r,y)=>{g.position.set(Math.sin(a)*r,y,Math.cos(a)*r);g.rotation.y=a}
+ cyl(farm,0x5c977f,0,-.58,0,3.69,3.57,.42,96)
+ cyl(farm,0x75c6be,0,-.37,0,3.68,3.68,.1,96)
+ for(let j=0;j<120;j++){
+  const a=random()*pi*2,r=3.15+random()*.49
+  box(farm,0xb5e1cb,Math.sin(a)*r,-.316,Math.cos(a)*r,.12,.01,.022,0,a)
+ }
+ cyl(farm,0xcfa36f,0,-.19,0,3.06,3.18,.4,72)
+ cyl(farm,0xe0c285,0,0,0,3.05,3.07,.08,72)
+ for(let i=0;i<4;i++){
+  const r=2.45-i*.36, h=.3+i*.25
+  cyl(farm,0xb2864a,0,h-.17,0,r,r+.04,.31,64)
+  cyl(farm,0x9eb341,0,h,0,r+.01,r+.01,.08,64)
+  if(i===3)break
+  for(let j=0;j<90;j++){
+   const a=j*pi/45
+   if(j%30<3){
+    if(j%30===1)box(farm,cream,Math.sin(a)*(r-.16),h+.055,Math.cos(a)*(r-.16),.32,.05,.24,0,a)
+    continue
+   }
+   const b=part(farm);radial(b,a,r-.16,h+.09)
+   bush(b,[0x498141,0x80a839,0x3e783c][i],0,0,0,.162,.149,.18)
+   if(j%2)bush(b,0xb2cd37,.035,.1,.02,.085,.067,.085)
+  }
+ }
+ for(let j=0;j<104;j++){
+  const p=part(farm);radial(p,pi*j/52,2.78,.052)
+  box(p,0x86634a,0,0,0,.06,.026,.4)
+ }
+ for(const r of [2.67,2.89]){
+  const path=new T.CatmullRomCurve3(Array.from({length:60},(_,i)=>new T.Vector3(r*Math.sin(i*pi/30),.082,r*Math.cos(i*pi/30))),true)
+  mesh(farm,new T.TubeGeometry(path,150,.017,6,true),dark,0,0,0)
+ }
+ for(let j=0;j<42;j++){
+  const a=random()*pi*2,r=2.98+random()*.17
+  bush(farm,random()>.5?0x929775:0x737861,Math.sin(a)*r,-.18,Math.cos(a)*r,.18,.2,.17)
+ }
+ for(let j=0;j<24;j++){
+  const a=random()*pi*1.4+.98,r=1.51+Math.floor(random()*3)*.36
+  const tree=part(farm);radial(tree,a,r,1.02-(r-1.51)*.7)
+  cyl(tree,0x6a4a27,0,.1,0,.035,.06,.58,6)
+  bush(tree,[0x215e41,0x33794b,0x68852a][j%3],0,.52,0,.2,.28+random()*.5,.2)
+ }
+ box(farm,cream,-.4,1.44,0,1.08,.72,.82)
+ for(const sign of [-1,1]){
+  box(farm,red,-.4,1.93,.25*sign,1.26,.1,.64,.61*sign)
+  box(farm,dark,-.4+.34*sign,1.49,.42,.2,.21,.03)
+ }
+ box(farm,0x8b4b2b,-.4,1.34,.42,.24,.5,.04)
+ box(farm,cream,-.73,2.06,-.2,.2,.63,.19)
+ cyl(farm,cream,.55,1.73,.08,.25,.42,1.32,12)
+ cyl(farm,red,.55,2.58,.08,.04,.39,.45,12)
+ const blades=part(scene,.55,2.23,.45)
+ for(let i=0;i<4;i++){
+  const b=part(blades);b.rotation.z=pi*i/2
+  box(b,dark,0,.45,0,.047,.91,.04)
+  box(b,cream,.1,.59,0,.16,.59,.027)
+  for(let j=0;j<4;j++)box(b,0x937146,.1,.35+j*.16,.024,.16,.02,.02)
+ }
+ bush(blades,red,0,0,.04,.1)
+ const train=[0,1,2].map(i=>{
+  const v=part(scene)
+  box(v,i?0xd54922:0x224d42,0,.13,0,.61,.26,.31)
+  box(v,cream,0,.32,0,.65,.07,.34)
+  for(let j=-1;j<=1;j++)box(v,dark,j*.18,.21,0,.12,.13,.32)
+  if(!i)cyl(v,dark,.2,.42,0,.085,.055,.18,10)
+  for(const x of [-.2,.2])cyl(v,dark,x,.035,0,.07,.07,.34,10,pi/2)
+  return v
+ })
+ batch(farm)
+ const range=$('input'),names=['云上茶田','山腰小火车','风车工坊']
+ let pos=0,goal=0,origin
+ function seek(v){
+  goal=clamp(v);range.value=goal*1000
+  const i=Math.round(goal*2)
+  $('#chapter').textContent=names[i];$('#num').textContent='0'+(i+1)+' / 03'
+  $('#next').textContent=i===2?'回到起点 ↺':'下一站 →'
+  refresh()
+ }
+ seek(0);range.oninput=()=>seek(range.value/1000)
+ $('#next').onclick=()=>seek(((Math.round(goal*2)+1)%3)/2)
+ canvas.onwheel=e=>seek(goal+e.deltaY*.00075)
+ drag(canvas,e=>origin=goal+e.clientY/innerHeight,e=>seek(origin-e.clientY/innerHeight))
+ return (t,dt,a)=>{
+  pos=reduce?goal:pos+(goal-pos)*(1-Math.exp(-6*dt))
+  blades.rotation.z=-t*.53-.55
+  train.forEach((v,i)=>radial(v,.52+t*.32-i*.25+pos*3,2.78,.13))
+  const angle=.49+pos*3.8*Math.sin(pos*pi),d=(13.7-7*pos)*Math.max(1,1.0/a)
+  const elev=.57-.29*pos
+  cam.position.set(d*Math.sin(angle)*Math.cos(elev),.8+d*Math.sin(elev),d*Math.cos(angle)*Math.cos(elev))
+  cam.lookAt(0,.83+pos*.98,0)
+  cam.setViewOffset(innerWidth,innerHeight,(a>1?-innerWidth*.119:0)*(1-pos),a<1?-innerHeight*.04:innerHeight*.045,innerWidth,innerHeight)
+  return Math.abs(pos-goal)>.0001
+ }
+})
+</script>
+</body></html>

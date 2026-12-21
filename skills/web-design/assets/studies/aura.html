@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>色谱 · Aura</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:#ebebea;color:#19151f}
+header,footer{position:absolute;inset:5% 5% auto}
+header{font-size:13px;font-weight:600}
+header b{letter-spacing:.16em}
+button{padding:9px 16px;border:1px solid;border-radius:33px}
+footer{top:auto;bottom:5%;font:12px Menlo,monospace;letter-spacing:.13em}
+h1{position:absolute;top:35%;left:5%;font:normal 12vw/.87 Georgia;letter-spacing:-.09em;mix-blend-mode:multiply;pointer-events:none}
+em{display:block;font-size:.47em;letter-spacing:-.065em}
+nav{display:flex;gap:9px}
+nav button{padding:0;width:39px;height:39px;border:5px solid #fff8}
+[aria-pressed=true]{outline:1px solid;outline-offset:3px}
+@media(max-aspect-ratio:1){h1{top:17%;font-size:21vw}em{display:inline-block;margin-left:18px;font-size:.37em}footer{letter-spacing:0}}
+</style>
+<body>
+<img id="still" hidden src="preview/aura.webp" alt="色谱 · Aura">
+<canvas></canvas><header class="row"><b>◉　SPECTRUM</b><button id="play"></button></header>
+<h1>Aura<em>№ 01</em></h1>
+<footer class="row"><span id="tone"></span><nav><button aria-label="落日"></button><button aria-label="极地"></button><button aria-label="青柠"></button></nav></footer>
+<script src="motion/stage.js"></script>
+<script src="motion/shader.js"></script>
+<script>
+const tones=[['01　ROSÉ','#ff4513','#672bb0'],['02　FROST','#01ebb5','#142387'],['03　LIME','#ebfc3c','#026843']]
+let tone=0
+const dots=[...document.querySelectorAll('nav button')]
+dots.forEach((btn,i)=>{
+ btn.style.background='linear-gradient(140deg,'+tones[i].slice(1).join()+')'
+ btn.onclick=()=>{
+  tone=i;dots.forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+  $('em').textContent='№ 0'+(i+1);$('#tone').textContent=tones[i][0];refresh()
+ }
+})
+dots[0].click()
+shade(`
+uniform float tone;
+float field(vec3 p){
+ float t=time*.69;
+ p.xy=turn(t*.42+mouse.x*2.)*p.xy;
+ p.yz=turn(.62+t*.27+mouse.y)*p.yz;
+ float a=sin(p.x*3.+t)*sin(p.z*3.7-t*.5)*cos(p.y*3.2-t);
+ float b=sin(p.x*5.2+p.z*2.+t)*cos(p.y*4.7+t);
+ return length(p)-.94-a*.142-b*.052;
+}
+vec3 scene(vec2 uv){
+ vec2 ctr=res.x<res.y?vec2(.5,.43):vec2(.65,.51);
+ vec2 p=(uv-ctr)*res/min(res.x*.43,res.y*.405);
+ vec3 col=vec3(.944,.934,.916)-vec3(.07,.07,.04)*uv.y;
+ col-=.24*exp(-3.*length(vec2(p.x,(p.y+1.03)*6.)));
+ vec3 eye=vec3(p,2.);
+ for(int i=0;i<32;i++){
+  float d=field(eye);
+  if(d<.001||eye.z< -1.15)break;
+  eye.z-=d*.66;
+ }
+ if(eye.z> -1.15){
+  vec2 e=vec2(.002,0.);
+  vec3 n=normalize(vec3(field(eye+e.xyy)-field(eye-e.xyy),field(eye+e.yxy)-field(eye-e.yxy),field(eye+e.yyx)-field(eye-e.yyx)));
+  vec3 r=reflect(vec3(0,0,-1),n);
+  float v=.5+.32*n.y+.21*sin(r.x*2.8+eye.y*2.+time*.54)+.16*r.y;
+  vec3 a=vec3(.14,.028,.37),b=vec3(1.,.235,.047),c=vec3(1.,.84,.74);
+  if(tone>.5){a=vec3(.03,.06,.42);b=vec3(.09,.81,.78);c=vec3(.86,1.,1.);}
+  if(tone>1.5){a=vec3(.02,.17,.13);b=vec3(.69,.9,.12);c=vec3(1.,1.,.79);}
+  col=mix(mix(a,b,smoothstep(.14,.66,v)),c,smoothstep(.64,1.05,v));
+  col+=vec3(.43,.57,.86)*pow(1.-max(0.,n.z),1.9);
+  col+=.83*pow(max(0.,dot(r,normalize(vec3(-.5,.83,.07)))),13.);
+  col+=vec3(.25,.18,.32)*smoothstep(.58,.98,-r.y);
+ }
+ return col+(hash(gl_FragCoord.xy)-.5)*.083;
+}`,({gl,loc})=>gl.uniform1f(loc('tone'),tone))
+</script>
+</body></html>

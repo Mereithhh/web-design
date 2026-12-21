@@ -19,9 +19,10 @@ function switchMode(showRules){
  const set=currentSet()
  let title='网页设计样本集',intro='从构图、字形到一次点击后的变化。<br>选「同题对照」，看同一任务的不同做法。'
  if(category==='动态'){title='动态设计样本';intro='让手势、滚动和声音改变画面。<br>选一张打开，试试底下的操作提示。'}
- if(category==='动效收藏'){title='动效收藏';intro='按 <a href="https://stringers.io/skills/#cat=motion" target="_blank" rel="noopener noreferrer">Stringers 动效与 3D ↗</a> 目录顺序选取 · 2026.12.21<br>点图播放本地示意，点「原站演示」体验原作。'}
+ if(category==='动效收藏'){title='动效收藏';intro='<a href="https://stringers.io/skills/#cat=motion" target="_blank" rel="noopener noreferrer">Stringers 动效与 3D ↗</a> · 精选十项<br>'+(localCollection?'点图试玩离线案例，原片需联网。':'<span class="pointer">移入预览，</span>点图看原片。点「试玩」体验独立案例。')}
  if(category==='X 选集'){title='X 设计选集';intro='从创作者的帖子出发，重新设计十个本地样例。<br>2026 年 11 — 12 月　／　编辑选取'}
  if(set){title=set[1];intro=set[2]}
+ if(showRules)stopPreview()
  if(showRules){title='设计原则';intro='卡住时，选一个问题回到页面里试。<br>这些观察可以帮助取舍，风格由内容决定。'}
  $('h1').innerHTML=title+'<sup>'+(showRules?principles.length:visibleStudies().length)+'</sup>'
  $('.intro p').innerHTML=intro
@@ -44,14 +45,15 @@ function choose(id){
 compare.onchange=()=>choose(compare.value)
 function cards(){
  const collection=category==='动效收藏'
- if(activeSketch){activeSketch();activeSketch=null}
+ document.body.classList.toggle('collection',collection)
+ stopPreview()
  toggle.hidden=collection
  $('#grid').classList.toggle('phone',phone&&!collection)
  $('#grid').replaceChildren()
  for(const button of document.querySelectorAll('[data-group]'))isSelected(button,button.dataset.group===category)
  const list=visibleStudies()
  if(collection){
-  const related=motionPicks.filter(pick=>pick.study).map(pick=>findStudy(pick.study))
+  const related=motionPicks.map(pick=>findStudy(pick.study))
   const showRelated=id=>openCase(findStudy(id),related,window.innerWidth<=680)
   list.forEach((pick,i)=>$('#grid').append(motionCard(pick,i,showRelated)))
   return
@@ -106,9 +108,14 @@ function resize(){
 }
 function show(){
  const item=sequence[selected], [id,title,,style,why,action]=item
- $('#label').textContent=number(studies.indexOf(item))+'　'+title+' · '+style
+ $('#label').textContent=number(studies.indexOf(item))+'　'+title
+ const detail=document.createElement('span')
+ detail.textContent=' · '+style;$('#label').append(detail)
  $('#why').textContent=why;$('#action').textContent=action
  frame.title=title
+ const pick=motionPicks.find(row=>row.study===id)
+ $('#watch').hidden=!pick
+ if(pick)$('#watch').onclick=()=>showFilm(pick)
  if(offline){
   const html=offline.pages[id]
   if(!pageLinks.has(id))pageLinks.set(id,URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})))
@@ -120,7 +127,7 @@ function show(){
  resize()
 }
 function openCase(item,list,mobile){
- if(activeSketch)activeSketch()
+ stopPreview()
  sequence=list;selected=list.indexOf(item);narrow=mobile
  dialog.showModal();show()
 }

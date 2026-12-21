@@ -1,6 +1,6 @@
 # 动态设计案例
 
-[动效收藏 · Stringers 前 10 项](stringers-motion.md)包含原项目、实测与独立演示。想先看动作可[打开离线示意](../assets/studies/index.html#stringers)。
+[动效收藏 · Stringers 前 10 项](stringers-motion.md)包含原项目、实测与独立演示。想先看动作可[打开离线交互案例](../assets/studies/index.html#stringers)。
 
 [离线试玩](../assets/studies/index.html#motion) · 按要表达的内容选一行，点样例名看独立实现。最后一列是外部灵感来源，首行为 MiroFish，其余来自什么值得做。样例均为原创，操作和技术可以与原站不同，不依赖外站、素材下载或登录。
 

@@ -33,7 +33,17 @@ const studies = [
   ["cabinet","薄物","阅读","标本抽卡","让一张标本出列，其余样本露出边缘，保留整组的顺序。","用箭头抽出下一张，核对编号、叶片和说明。"],
   ["proof","纹样编目","实验","套版校样","同一纹样的两种画法精确叠合，移动分界线比对细节。","拖动红线，切到鱼鳞，比较实心与轮廓。"],
   ["tray","两味","实验","双转盘","先同时探索两项，确定一项后就能单独调整另一项。","先一起转，再只换配菜，核对主食没有变化。"],
-  ["dusk","听野","工具","AI 复核与面积图","把待确认的动作留在数据旁，让人能先看证据，再看结果。","拖动时间线，展开声纹助手的依据，归入鸟鸣再撤销。留意 02:00 的分项和总数。"]
+  ["dusk","听野","工具","AI 复核与面积图","把待确认的动作留在数据旁，让人能先看证据，再看结果。","拖动时间线，展开声纹助手的依据，归入鸟鸣再撤销。留意 02:00 的分项和总数。"],
+  ["terrace","小岛茶园","动态","滚动长镜头","把滚动距离映射到镜头位置，倒滚时让场景与章节一起回退。","滚动或上下拖动，沿环岛铁路转到风车前。"],
+  ["harbour","风港立体书","动态","纸艺立体书","让每片纸绕折线立起，阴影跟着开合角度变化，先露主体再展开背景。","拉动滑杆收起港口，左右拖动书本换个角度。"],
+  ["arc","日光底片","动态","弧形展墙","把作品放在同一条弧线上，滚动时让中间那张最清楚，保留前后作品的边缘。","横拖、滚轮或按方向键，浏览六张照片。"],
+  ["lantern","月渡","动态","夜景推镜","用远处的光标记目的地。让近景更快掠过，给每段文字留一段镜头停稳的时间。","滚动或向上拖动过桥，沿着灯火走到山门。"],
+  ["sparks","赤焰试刀场","动态","像素粒子","先用短闪标出命中帧，再让粒子沿受力方向散开。降低动态效果时保留命中提示。","交替点火刃和冰锋，试试连续按下键盘的 J 和 K。"],
+  ["postcards","一桌明信片","动态","重力贴纸","放手时沿拖动方向滑出去，碰撞后逐渐减速。停稳后停止计算。","拖住一角甩出照片，切换下落与失重。"],
+  ["aura","色谱","动态","渐变材质球","高光沿曲面移动，细颗粒贴着表面走。让标题远离最亮的区域。","移动指针改变光球形状，点色样换一套配色。"],
+  ["silk","流光夜场","动态","流光背景","给背景划出明暗区域，把动态色带留在边缘。用最亮的一帧检查正文对比度。","移动指针改变光带，点下一夜切换色调。"],
+  ["lagoon","浅湾","动态","浅水波纹","涟漪从触点向外扩散，局部扰动随距离衰减。无交互时保留水底光纹。","点按或划过水面，涨潮后再看水底的变化。"],
+  ["prism","棱镜电台","动态","玻璃折射","把背景折射限制在玻璃轮廓内，按钮和音量始终保持清晰。","拖动播放器看边缘折射，点播放试听，再切歌或调音量。"]
 ]
 const picks=["grove","signal","zipper","letter","matinee","meter","lost","cabinet","proof","tray"]
 // 编号、任务、比较的问题、样本 ID
@@ -61,14 +71,14 @@ const principles = [
 
 // Stringers 动效收藏 · 2026-12-21 新加坡时间，按分类页展示顺序保存
 const motionPicks = [
-  {"slug":"scroll-world","name":"Scroll World","repo":"oso95/scroll-world","demo":"demos/coffee/index.html","style":"滚动长镜头","note":"把滚动距离映射到镜头位置，倒滚时让场景与章节一起回退。","study":"cape"},
-  {"slug":"papercraft","name":"papercraft","repo":"xikhar/papercraft","demo":"demo/with/","style":"纸艺立体书","note":"让每片纸绕折线立起，阴影跟着开合角度变化，先露主体再展开背景。"},
-  {"slug":"react-bits","name":"React Bits","repo":"DavidHDev/react-bits","demo":"play/studio.html","style":"弧形展墙","note":"把作品放在同一条弧线上，滚动时让中间那张最清楚，保留前后作品的边缘。"},
-  {"slug":"kage","name":"Kage","repo":"MengTo/kage","demo":"demo/with-kage/","style":"夜景推镜","note":"用远处的光标记目的地。让近景更快掠过，给每段文字留一段镜头停稳的时间。"},
-  {"slug":"pixelfx","name":"PixelFX","repo":"patch-gg/pixelfx","demo":"demo/game-with/index.html","style":"像素粒子","note":"先用短闪标出命中帧，再让粒子沿受力方向散开。降低动态效果时保留命中提示。"},
-  {"slug":"fancy","name":"Fancy","repo":"danielpetho/fancy","demo":"demo/index.html#stickers","style":"重力贴纸","note":"放手时沿拖动方向滑出去，碰撞后逐渐减速。停稳后停止计算。","study":"stickers"},
-  {"slug":"shadergradient","name":"shadergradient","repo":"ruucm/shadergradient","demo":"demo/lab/orb.html","style":"渐变材质球","note":"高光沿曲面移动，细颗粒贴着表面走。让标题远离最亮的区域。"},
-  {"slug":"uvcanvas","name":"uvcanvas","repo":"latentcat/uvcanvas","demo":"demo/hero.html?s=Velustro","style":"流光背景","note":"给背景划出明暗区域，把动态色带留在边缘。用最亮的一帧检查正文对比度。"},
-  {"slug":"clearwater","name":"Clearwater","repo":"Aureliengmz/clearwater","demo":"demo/lagoa-with/","style":"浅水波纹","note":"涟漪从触点向外扩散，局部扰动随距离衰减。无交互时保留水底光纹。"},
-  {"slug":"liquid-glass","name":"Liquid Glass","repo":"bilalgursen/liquid-glass","demo":"demo/with/index.html","style":"玻璃折射","note":"让玻璃边缘随滑块位置偏折背景纹理，当前音量和操作标签仍保持清晰。"}
+  {"slug":"scroll-world","name":"Scroll World","repo":"oso95/scroll-world","demo":"demos/coffee/index.html","style":"滚动长镜头","note":"把滚动距离映射到镜头位置，倒滚时让场景与章节一起回退。","study":"terrace","poster":"thumbs/f8fac3fec4.webp","clip":"clips-gpu/scroll-world-gpu60.mp4"},
+  {"slug":"papercraft","name":"papercraft","repo":"xikhar/papercraft","demo":"demo/with/","style":"纸艺立体书","note":"让每片纸绕折线立起，阴影跟着开合角度变化，先露主体再展开背景。","study":"harbour","poster":"reports/papercraft/media/with-hero.jpg","clip":"reports/papercraft/media/with-rise.mp4"},
+  {"slug":"react-bits","name":"React Bits","repo":"DavidHDev/react-bits","demo":"play/studio.html","style":"弧形展墙","note":"把作品放在同一条弧线上，滚动时让中间那张最清楚，保留前后作品的边缘。","study":"arc","poster":"thumbs/92beb508b9.webp","clip":"clips/react-bits-on-8edfdaf9d0.mp4"},
+  {"slug":"kage","name":"Kage","repo":"MengTo/kage","demo":"demo/with-kage/","style":"夜景推镜","note":"用远处的光标记目的地。让近景更快掠过，给每段文字留一段镜头停稳的时间。","study":"lantern","poster":"thumbs/astra-kage.jpg","clip":"clips-gpu/astra-kage.mp4"},
+  {"slug":"pixelfx","name":"PixelFX","repo":"patch-gg/pixelfx","demo":"demo/game-with/index.html","style":"像素粒子","note":"先用短闪标出命中帧，再让粒子沿受力方向散开。降低动态效果时保留命中提示。","study":"sparks","poster":"thumbs/8db1bb1276.webp","clip":"clips/pixelfx-ff1cb90611.mp4"},
+  {"slug":"fancy","name":"Fancy","repo":"danielpetho/fancy","demo":"demo/index.html#stickers","style":"重力贴纸","note":"放手时沿拖动方向滑出去，碰撞后逐渐减速。停稳后停止计算。","study":"postcards","poster":"thumbs/astra-fancy.jpg","clip":"clips-gpu/astra-fancy.mp4"},
+  {"slug":"shadergradient","name":"shadergradient","repo":"ruucm/shadergradient","demo":"demo/lab/orb.html","style":"渐变材质球","note":"高光沿曲面移动，细颗粒贴着表面走。让标题远离最亮的区域。","study":"aura","poster":"clips-gpu/shadergradient-gpu60-poster.jpg","clip":"clips-gpu/shadergradient-gpu60.mp4"},
+  {"slug":"uvcanvas","name":"uvcanvas","repo":"latentcat/uvcanvas","demo":"demo/hero.html?s=Velustro","style":"流光背景","note":"给背景划出明暗区域，把动态色带留在边缘。用最亮的一帧检查正文对比度。","study":"silk","poster":"reports/uvcanvas/img/hero-velustro.jpg","clip":"reports/uvcanvas/media/hero.mp4"},
+  {"slug":"clearwater","name":"Clearwater","repo":"Aureliengmz/clearwater","demo":"demo/lagoa-with/","style":"浅水波纹","note":"涟漪从触点向外扩散，局部扰动随距离衰减。无交互时保留水底光纹。","study":"lagoon","poster":"thumbs/eb65d27ef7.webp","clip":"clips/clearwater-on-921bf769a2.mp4"},
+  {"slug":"liquid-glass","name":"Liquid Glass","repo":"bilalgursen/liquid-glass","demo":"demo/with/index.html","style":"玻璃折射","note":"把背景折射限制在玻璃轮廓内，按钮和音量始终保持清晰。","study":"prism","poster":"thumbs/74cdab8eb2.webp","clip":"clips-gpu/liquid-glass-gpu60.mp4"}
 ]

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浅湾 · Cala</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:#037c82;color:white;text-shadow:0 1px 10px #002c306b}
+header,footer{position:absolute;inset:5% 5% auto;font-size:14px;letter-spacing:.19em}
+button{border:1px solid #fffc;border-radius:40px;padding:10px 22px;background:#00484136;backdrop-filter:blur(8px)}
+main{position:absolute;inset:50% 0 auto;transform:translateY(-52%);pointer-events:none;text-align:center}
+h1{font:normal min(32vw,39vh)/.95 Georgia,serif;letter-spacing:-.09em;padding-right:.11em}
+p{font-size:12px;letter-spacing:.48em;margin-top:15px}
+footer{top:auto;bottom:5%;font-size:13px}
+@media(max-width:500px){header,footer{letter-spacing:.02em}p{letter-spacing:.2em}}
+</style>
+<body>
+<img id="still" hidden src="preview/lagoon.webp" alt="浅湾 · Cala">
+<canvas></canvas><img id="sand" alt="" hidden>
+<header class="row"><b>✺　浅 湾</b><button id="play"></button></header>
+<main><h1>Cala</h1><p>ISLANDS OF THE INDIAN OCEAN</p></main>
+<footer class="row"><button id="tide">涨潮 ↑</button><span>轻触水面，泛起涟漪</span></footer>
+<script src="motion/stage.js"></script>
+<script src="motion/sand.js"></script><script src="motion/shader.js"></script>
+<script>
+const waves=new Float32Array(24).fill(-50)
+let finger=0,prev=-1,level=.28,goal=.28,clock=0
+function drop(e){
+ if(!running){running=true;playButton()}
+ waves.set([e.clientX/innerWidth,1-e.clientY/innerHeight,clock],finger*3)
+ finger=(finger+1)%8;prev=clock;refresh()
+}
+canvas.onpointerdown=drop
+canvas.onpointermove=e=>{if((e.buttons||e.pointerType==='mouse')&&clock-prev>.15&&running)drop(e)}
+$('#tide').onclick=()=>{
+ goal=goal>.5?.28:.9;$('#tide').textContent=goal>.5?'退潮 ↓':'涨潮 ↑';refresh()
+}
+shade(`
+uniform vec3 waves[8];
+uniform float tide;
+// Surface slope is the sum of crossing wind waves and damped radial impulses.
+vec2 slope(vec2 p){
+ vec2 q=vec2(0.);
+ float f=23.;
+ vec2 dir=vec2(-.97,.21);
+ for(int i=0;i<7;i++){
+  float phase=dot(dir,p)*f+time*(.9+.29*float(i));
+  q+=.052*dir*cos(phase+7.*noise(p*3.1+dir*1.8+time*.08));
+  dir=turn(1.853)*dir;
+  f*=1.39;
+ }
+ for(int i=0;i<8;i++){
+  float age=time-waves[i].z;
+  if(age>=0.&&age<3.5){
+   vec2 d=p-waves[i].xy*res/min(res.x,res.y);
+   float r=length(d),k=r-.34*age;
+   q+=d/max(.001,r)*(.42*exp(-age*1.1-abs(k)*13.)*sin(k*105.));
+  }
+ }
+ return q;
+}
+vec3 scene(vec2 uv){
+ vec2 ratio=res/min(res.x,res.y),p=uv*ratio;
+ vec2 s=slope(p);
+ float depth=.15+.25*uv.y+.14*uv.x+.5*tide;
+ vec3 n=normalize(vec3(s,1.));
+ vec3 ray=refract(vec3(0,0,-1),n,.752);
+ vec2 coord=p+ray.xy*depth*.48;
+ vec2 size=vec2(1.5,1.)*max(ratio.x/1.5,ratio.y);
+ vec3 sand=texture2D(photo,.5+(coord-.5*ratio)/size).rgb;
+ vec3 water=vec3(.004,.32,.38);
+ float area=abs(dFdx(coord.x)*dFdy(coord.y)-dFdx(coord.y)*dFdy(coord.x))*pow(min(res.x,res.y),2.);
+ float caustic=.68+.68/(.36+area*1.45);
+ vec3 col=mix(water,sand*caustic,exp(-depth*vec3(6.,1.86,1.09)));
+ col+=vec3(.03,.24,.29)*(1.2-depth);
+ vec3 sun=normalize(vec3(-.19,.17,1.));
+ float glint=pow(max(0.,dot(reflect(vec3(0,0,-1),n),sun)),620.);
+ col+=vec3(1.,.97,.87)*glint*1.4;
+ return col*(1.-.42*exp(-4.*distance(uv,vec2(.5))));
+}`,({gl,loc,t,dt})=>{
+ clock=t
+ level=reduce?goal:level+(goal-level)*(1-Math.exp(-dt*2))
+ gl.uniform3fv(loc('waves[0]'),waves);gl.uniform1f(loc('tide'),level)
+ return Math.abs(level-goal)>.0001
+},$('#sand'))
+</script>
+</body></html>

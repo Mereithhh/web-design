@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月渡 · Moon Crossing</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:#070d24;color:#f7e9cd}
+header,footer{position:absolute;inset:5% 5% auto;letter-spacing:.24em;font-size:12px}
+button{border:1px solid #fff6;padding:10px 18px;border-radius:30px;background:#0003}
+main{position:absolute;top:24%;left:7%;writing-mode:vertical-rl;text-shadow:0 3px 9px #162942;pointer-events:none}
+h1{font:normal min(9vw,12vh)/1.15 "Songti SC",serif;letter-spacing:.22em}
+p{font:15px/2 serif;letter-spacing:.4em}
+footer{top:auto;bottom:5%}
+@media(max-width:600px){main{left:6%;top:16%}h1{font-size:12vw}header,footer{letter-spacing:.14em}}
+</style>
+<body>
+
+<canvas></canvas><header class="row"><span>月 渡　／　夜行录</span><button id="play"></button></header>
+<main><h1>入夜</h1><p>灯火在水一方</p></main>
+<footer class="row"><span id="num">壹　·　桥头</span><button id="go">沿桥向前 →</button></footer>
+<script src="motion/stage.js"></script>
+<script>
+const c=canvas.getContext('2d'),back=document.createElement('canvas')
+let w,h,z=0,goal=0,held,seed,chapter=-1
+const random=()=>((seed=seed*16807%2147483647)/2147483647)
+function rect(x,y,a,b,col){c.fillStyle=col;c.fillRect(x,y,a,b)}
+function path(points,col){
+ c.fillStyle=col;c.beginPath()
+ for(const [x,y] of points)c.lineTo(x,y)
+ c.closePath();c.fill()
+}
+function glow(x,y,r,col){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');rect(x-r,y-r,2*r,2*r,g)
+}
+function pine(x,y,s,col){
+ rect(x-s*.013,y-s,s*.026,s,col)
+ for(let i=0;i<17;i++){
+  const f=.07+i/21,r=(.11+random()*.13)*s*f,t=y-s*(1-f)
+  path([[x,t-.19*s],[x-r,t+r*.13],[x,t-r*.25],[x+r,t],[x,t-s*.08]],col)
+ }
+}
+function horizon(){
+ w=innerWidth;h=innerHeight;seed=421
+ const scale=Math.min(2,devicePixelRatio)
+ canvas.width=w*scale;canvas.height=h*scale;c.scale(scale,scale)
+ const sky=c.createLinearGradient(0,0,0,h)
+ ;['#07112b','#173863','#6d9fb1','#efa06f','#143044','#060b19'].forEach((k,i)=>sky.addColorStop([0,.21,.42,.55,.64,1][i],k))
+ rect(0,0,w,h,sky)
+ for(let i=0;i<700;i++)rect(random()*w,random()*h*.47,random()*1.8,1,'#ffffff77')
+ const mx=w*.59,my=h*.28
+ glow(mx,my,h*.27,'#e7efde90')
+ c.beginPath();c.fillStyle='#ffefcd';c.arc(mx,my,h*.063,0,7);c.fill()
+ for(let i=0;i<80;i++){
+  const x=random()*w,y=random()*h*.46,r=random()*h*.25
+  c.save();c.translate(x,y);c.scale(1,.08);glow(0,0,r,'#9ae5ff44');c.restore()
+ }
+ for(let j=0;j<5;j++){
+  const col=['#557695','#385478','#25405a','#182e43','#101e33'][j]
+  for(let x=0;x<w;x+=2){
+   const d=Math.abs(x/w-.5)*2
+   const y=h*(.535-.112*d-.215*d*Math.pow(Math.sin(x*.007+j*13.5),2)+.021*j-.07*random()*.09-.03*Math.sin(.02*x+j))
+   rect(x,y,2,h*.64-y,col)
+   if(j>1&&d>.36&&random()<.37)pine(x,y+2,h*(.02+.094*random()*d),col)
+  }
+ }
+ const water=h*.61
+ for(let i=0;i<h*.39;i++){
+  const l=water-1-i*.85
+  c.globalAlpha=.4
+  c.drawImage(canvas,0,l*scale,w*scale,scale,random()*6-3,water+i,w,1.2)
+  c.globalAlpha=1
+  rect(random()*w,water+i,random()*42,.7,'#87dff55a')
+ }
+ back.width=canvas.width;back.height=canvas.height;back.getContext('2d').drawImage(canvas,0,0)
+}
+function tower(x,y,s){
+ c.save();c.translate(x,y);c.scale(s,s)
+ for(let j=0;j<4;j++){
+  const b=94-j*14,v=-42*j
+  rect(-b*.54,v-41,b*1.08,42,'#171729')
+  for(let k=-3;k<=3;k++)rect(k*b*.144-3,v-32,6,18,'#ffc172')
+  path([[-b,v-44],[-b*.82,v-39],[0,v-72],[b*.82,v-39],[b,v-44],[b*.71,v-29],[-b*.71,v-29]],'#080e20')
+  glow(0,v-20,b*.95,'#f874282f')
+ }
+ rect(-1,-236,2,59,'#131226');c.restore()
+}
+function lamp(x,y,s,t){
+ c.save();c.translate(x,y);c.scale(s,s)
+ rect(-4,-73,8,74,'#160e1a')
+ rect(-12,-10,24,10,'#070d18')
+ rect(-13,-78,26,4,'#3c2022')
+ rect(-10,-108,20,30,'#ff732b')
+ rect(-6,-105,12,25,'#fff3b9')
+ path([[-19,-107],[0,-120],[19,-107]],'#130f1c')
+ glow(0,-92,81+Math.sin(t)*8,'#ff661c74');glow(0,-93,33,'#ffbb455e')
+ c.restore()
+}
+function seek(v){goal=clamp(v);refresh()}
+canvas.onwheel=e=>seek(goal+e.deltaY*.00086)
+drag(canvas,e=>held=goal+e.clientY/innerHeight,e=>seek(held-e.clientY/innerHeight))
+$('#go').onclick=()=>seek(((Math.round(goal*2)+1)%3)/2)
+animate((t,dt)=>{
+ if(w!==innerWidth||h!==innerHeight)horizon()
+ z=reduce?goal:z+(goal-z)*(1-Math.exp(-dt*4))
+ const index=Math.round(z*2)
+ if(index!==chapter){
+  chapter=index
+  $('h1').textContent=['入夜','渡月','归山'][index]
+  $('p').textContent=['灯火在水一方','风过长桥','云深钟响'][index]
+  $('#num').textContent=['壹　·　桥头','贰　·　湖心','叁　·　山门'][index]
+  $('#go').textContent=index===2?'回到桥头 ↺':'沿桥向前 →'
+ }
+ c.drawImage(back,0,0,w,h)
+ const mid=w*.5,sky=h*.56,scale=Math.min(w,h)
+ const far=scale/(25-z*20)
+ tower(mid,sky+far*1.12,far*.013)
+ for(let i=110;i>=-8;i--){
+  const d=1.9+.22*i-z*20
+  if(d<.34)continue
+  const s=scale/d,x=mid,y=sky+1.16*s
+  if(y>h*2.9)continue
+  const next=scale/(d+.22),yy=sky+1.16*next
+  path([[x-next,yy],[x+next,yy],[x+s,y],[x-s,y]],i%2?'#433037':'#372630')
+  rect(x-next,yy,2*next,1.25,'#110d19')
+  for(const k of [-1,1]){
+   const u=x+k*s
+   path([[u,y-.59*s],[u,y-.51*s],[x+k*next,sky+.65*next],[x+k*next,sky+.57*next]],'#1c101b')
+   if(i%4===0)rect(u-.04*s,y-.65*s,.08*s,.69*s,'#150e18')
+   if(i%13===3){
+    glow(u,y-.02*s,s*.84,'#ff732c5a')
+    lamp(u,y,s*.012,t+i)
+   }
+  }
+ }
+ seed=190
+ for(let i=0;i<115;i++){
+  const x=random()*w+Math.sin(t*.6+i)*17,y=(random()*h+h*4-t*(4+i%7))%h
+  const r=.5+random()*1.7
+  glow(x,y,5*r,'#ff9a3544');rect(x,y,r,r,'#ffcd77')
+ }
+ return Math.abs(goal-z)>.0001
+})
+</script>
+</body></html>

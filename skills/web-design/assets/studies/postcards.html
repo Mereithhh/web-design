@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saluti · 一桌明信片</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{overflow:hidden;height:100vh;height:100dvh;position:relative;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}
+body{background:#f9d6c4;color:#c42214;user-select:none}
+body:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff5cd82 0 3.4vw,transparent 3.4vw 6.8vw);z-index:-2}
+header{position:absolute;inset:4% 5% auto;font:bold 13px Menlo,monospace}
+nav{display:flex;gap:8px}
+button{background:#fff7d8;border:1.5px solid;border-radius:99px;padding:9px 16px}
+main{position:absolute;top:21%;text-align:center;width:100%;pointer-events:none}
+h1{font:italic 700 min(25vw,35vh)/.8 Georgia,serif;letter-spacing:-.108em;transform:rotate(-7deg);text-shadow:.012em .016em #fffad2}
+p{font:italic bold min(5vw,8vh) Georgia;margin-left:32%}
+#desk{position:absolute;inset:13% 0 0;overflow:clip;touch-action:none}
+.stamp{position:absolute;border:7px solid #fffbee;box-shadow:0 3px 7px #5b26142e,0 8px 24px #53131019;border-radius:3px;background:#fffbee;cursor:grab;will-change:transform}
+.stamp:active{cursor:grabbing}
+.stamp i{display:block;height:87%;background:url(img/riviera.webp);background-size:305% 204%}
+.stamp span{display:block;text-align:center;font:bold 10px/2 Menlo,monospace;color:#272318;letter-spacing:.1em}
+.round{border-radius:50%;display:grid;place-content:center;text-align:center;background:#1644ad;color:#ffdc52;font:bold italic min(4.5vw,7vh) / .9 Georgia;letter-spacing:-.06em}
+@media(max-aspect-ratio:1){main{top:29%}h1{font-size:32vw}p{font-size:7vw}header{font-size:11px}.stamp{border-width:4px}.stamp span{font-size:8px}}
+@media(max-height:490px){.stamp{border-width:3px}.stamp span{line-height:1.15;font-size:7px}header{top:2%}}
+</style>
+<body>
+
+<header class="row"><span>POSTA　★　ITALIA</span><nav><button id="down">重力</button><button id="again">重排</button></nav></header>
+<main><h1>Saluti!</h1><p>dalla Riviera</p></main><div id="desk"></div>
+<script src="motion/stage.js"></script>
+<script src="motion/matter-js.js"></script>
+<script>
+const {Engine,Bodies,Body,Composite,Constraint,Sleeping}=Matter
+const desk=$('#desk'),engine=Engine.create({enableSleeping:true})
+const {world,gravity}=engine
+const stamps=[]
+let joint,fall=false,topZ=0
+function reset(){
+ Composite.clear(world,false);stamps.length=0;desk.replaceChildren();joint=null
+ const w=desk.clientWidth,h=desk.clientHeight,s=Math.min(w*.167,h*.31,w<h?w*.302:Infinity)*(w<h?1.77:1)
+ const size=Math.min(s,h*.29),opt={isStatic:true,friction:.4}
+ Composite.add(world,[Bodies.rectangle(w/2,h+100,w*2,200,opt),Bodies.rectangle(w/2,-100,w*2,200,opt),
+  Bodies.rectangle(-100,h/2,200,h*2,opt),Bodies.rectangle(w+100,h/2,200,h*2,opt)])
+ const layout=w<h?[[.18,.15,-.2],[.77,.15,.2],[.5,.84,.08],[.19,.72,.13],[.8,.76,-.17],[.45,.62,-.23],[.84,.51,.35]]:
+ [[.138,.28,-.29],[.84,.19,.21],[.5,.8,.1],[.25,.71,.24],[.78,.77,-.24],[.63,.74,.23],[.105,.7,-.19]]
+ for(const [i,[u,v,a]] of layout.entries()){
+  const el=document.createElement('div'),round=i===6
+  el.className='stamp'+(round?' round':'')
+  const x=w*u,y=h*v,b=round?size*.77:size,d=round?b:b*1.12
+  el.style.width=b+'px';el.style.height=d+'px'
+  if(round)el.innerHTML='Ciao<br>✷'
+  else el.innerHTML='<i style="background-position:'+([.6,50,99.4][i%3])+'% '+(i>2?99:.9)+'%"></i><span>ITALIA • 0'+(i+1)+'</span>'
+  desk.append(el)
+  const params={restitution:.54,frictionAir:.036,angle:a}
+  const body=round?Bodies.circle(x,y,b/2,params):Bodies.rectangle(x,y,b,d,params)
+  stamps.push({body,el,b,d});Composite.add(world,body)
+  drag(el,e=>{
+   if(joint)return
+   el.style.zIndex=++topZ
+   const pt=point(e),p=body.position
+   Sleeping.set(body,false)
+   joint=Constraint.create({bodyB:body,pointB:{x:pt.x-p.x,y:pt.y-p.y},pointA:pt,length:0,stiffness:.16,damping:.2})
+   Composite.add(world,joint)
+  },e=>{if(joint)joint.pointA=point(e)},()=>{
+   if(joint)Composite.remove(world,joint)
+   joint=null
+  })
+ }
+ fall=false;gravity.y=0;$("#down").textContent="下落";refresh()
+}
+function point(e){return {x:e.clientX,y:e.clientY-desk.offsetTop}}
+function toggleGravity(v){
+ fall=v;gravity.y=fall?.82:0
+ $('#down').textContent=fall?'失重':'下落'
+ for(const {body} of stamps){
+  Sleeping.set(body,false)
+  if(!v&&!reduce)Body.setVelocity(body,{x:(Math.random()-.5)*9,y:-7-Math.random()*8})
+ }
+ refresh()
+}
+$('#down').onclick=()=>toggleGravity(!fall)
+$('#again').onclick=reset
+addEventListener('resize',reset)
+reset();running=false
+let bank=0
+animate((t,dt)=>{
+ bank+=dt
+ while(bank>=1/60){Engine.update(engine,1000/60);bank-=1/60}
+ for(const {body,el,b,d} of stamps){
+  const {x,y}=body.position
+  el.style.transform='translate('+(x-b/2)+'px,'+(y-d/2)+'px) rotate('+body.angle+'rad)'
+ }
+ return !!joint||stamps.some(s=>!s.body.isSleeping)
+})
+</script>
+</body></html>

@@ -46,14 +46,28 @@ def build(root=ROOT):
     if len(collection) != len({row["slug"] for row in collection}):
         raise ValueError("动效收藏含重复项目")
     for row in collection:
-        if row.get("study") and row["study"] not in files:
-            raise ValueError(f"动效收藏引用了不存在的样例 {row['study']}")
+        if row.get("study") not in files:
+            raise ValueError(f"动效收藏引用了不存在的样例 {row.get('study')}")
+
+        for key, ext in (("clip", "mp4"), ("poster", "webp|jpg")):
+            if not re.fullmatch(r"[a-z0-9/-]+\.(?:" + ext + ")", row.get(key, "")):
+                raise ValueError(f"原站资源路径有误 {row['slug']} {key}")
+    if len(collection) != len({row["study"] for row in collection}):
+        raise ValueError("动效收藏重复使用本地案例")
+
+    def inline(match):
+        code = read(match[1]).replace("</script", r"<\/script")
+        if match[1] in {"motion/three.js", "motion/matter-js.js"}:
+            license_text = read(match[1][:-3] + "-LICENSE.txt")
+            code = "/*!\n" + license_text + "\n*/\n" + code
+        return "<script>" + code + "</script>"
 
     css = "<style>" + read("base.css") + "</style>"
 
     def page(key):
         html = read(key + ".html").replace('<link rel="stylesheet" href="base.css">', css)
-        return re.sub(r"img/[\w-]+\.webp\b", lambda m: webp(root / m[0]), html)
+        html = re.sub(r'<script src="(motion/[a-z-]+\.js)"></script>', inline, html)
+        return re.sub(r"(?:img|preview)/[\w-]+\.webp\b", lambda m: webp(root / m[0]), html)
 
     pages = {key: page(key) for key in ids}
     images = {key + suffix: webp(root / "preview" / (key + suffix))
