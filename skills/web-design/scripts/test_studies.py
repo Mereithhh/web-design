@@ -23,6 +23,22 @@ class StudyGalleryTests(unittest.TestCase):
             self.assertNotRegex(doc, r'<script\b[^>]*\bsrc=')
             self.assertNotRegex(doc, r"""(?:src=|url\()\s*["']?img/""")
 
+    def test_motion_collection_has_valid_studies_and_unique_projects(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "studies"
+            shutil.copytree(studies.ROOT, root)
+            catalog = root / "catalog.js"
+            source = catalog.read_text(encoding="utf-8")
+            start = source.index("[", source.index("const motionPicks ="))
+            picks, length = json.JSONDecoder().raw_decode(source[start:])
+            self.assertEqual(len(picks), 10)
+            for rows, error in [(picks + picks[:1], "重复项目"),
+                                ([dict(picks[0], study="missing"), *picks[1:]], "missing")]:
+                catalog.write_text(source[:start] + json.dumps(rows) + source[start+length:],
+                                   encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, error):
+                    studies.build(root)
+
     def test_bad_reference_and_missing_preview_are_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / "studies"

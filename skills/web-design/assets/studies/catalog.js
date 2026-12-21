@@ -58,3 +58,17 @@ const principles = [
   ["动效让人看清变化","同一对象换位置时让人跟得上，解释连续变化时允许停下、回退或重置。减少动效后仍能读懂结果。声音由用户启动。","crowd","lens","vinyl"],
   ["保留选择权","用键盘走完主操作，检查焦点、选中态和按钮名称。默认值能省步骤，容易误触的动作要能取消。没有选择时，直接给出结果。","citrus","archive","zipper"]
 ]
+
+// Stringers 动效收藏 · 2026-12-21 新加坡时间，按分类页展示顺序保存
+const motionPicks = [
+  {"slug":"scroll-world","name":"Scroll World","repo":"oso95/scroll-world","demo":"demos/coffee/index.html","style":"滚动长镜头","note":"把滚动距离映射到镜头位置，倒滚时让场景与章节一起回退。","study":"cape"},
+  {"slug":"papercraft","name":"papercraft","repo":"xikhar/papercraft","demo":"demo/with/","style":"纸艺立体书","note":"让每片纸绕折线立起，阴影跟着开合角度变化，先露主体再展开背景。"},
+  {"slug":"react-bits","name":"React Bits","repo":"DavidHDev/react-bits","demo":"play/studio.html","style":"弧形展墙","note":"把作品放在同一条弧线上，滚动时让中间那张最清楚，保留前后作品的边缘。"},
+  {"slug":"kage","name":"Kage","repo":"MengTo/kage","demo":"demo/with-kage/","style":"夜景推镜","note":"用远处的光标记目的地。让近景更快掠过，给每段文字留一段镜头停稳的时间。"},
+  {"slug":"pixelfx","name":"PixelFX","repo":"patch-gg/pixelfx","demo":"demo/game-with/index.html","style":"像素粒子","note":"先用短闪标出命中帧，再让粒子沿受力方向散开。降低动态效果时保留命中提示。"},
+  {"slug":"fancy","name":"Fancy","repo":"danielpetho/fancy","demo":"demo/index.html#stickers","style":"重力贴纸","note":"放手时沿拖动方向滑出去，碰撞后逐渐减速。停稳后停止计算。","study":"stickers"},
+  {"slug":"shadergradient","name":"shadergradient","repo":"ruucm/shadergradient","demo":"demo/lab/orb.html","style":"渐变材质球","note":"高光沿曲面移动，细颗粒贴着表面走。让标题远离最亮的区域。"},
+  {"slug":"uvcanvas","name":"uvcanvas","repo":"latentcat/uvcanvas","demo":"demo/hero.html?s=Velustro","style":"流光背景","note":"给背景划出明暗区域，把动态色带留在边缘。用最亮的一帧检查正文对比度。"},
+  {"slug":"clearwater","name":"Clearwater","repo":"Aureliengmz/clearwater","demo":"demo/lagoa-with/","style":"浅水波纹","note":"涟漪从触点向外扩散，局部扰动随距离衰减。无交互时保留水底光纹。"},
+  {"slug":"liquid-glass","name":"Liquid Glass","repo":"bilalgursen/liquid-glass","demo":"demo/with/index.html","style":"玻璃折射","note":"让玻璃边缘随滑块位置偏折背景纹理，当前音量和操作标签仍保持清晰。"}
+]

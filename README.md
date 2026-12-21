@@ -2,7 +2,7 @@
 
 一份可以装进项目的网页设计技能。34 个独立网页、68 张桌面与手机预览，选好参考就能看源码、试操作。样本集可离线使用。
 
-**[在线试玩](https://web-design.mereith.dev/)** · [安装说明](https://web-design.mereith.dev/#install) · [下载技能包](https://web-design.mereith.dev/web-design.zip) · [下载单文件样本集](https://web-design.mereith.dev/gallery.html)
+**[在线试玩](https://web-design.mereith.dev/)** · [动效收藏](https://web-design.mereith.dev/#stringers) · [安装说明](https://web-design.mereith.dev/#install) · [下载技能包](https://web-design.mereith.dev/web-design.zip) · [下载单文件样本集](https://web-design.mereith.dev/gallery.html)
 
 [![水庭的旅宿摄影](skills/web-design/assets/studies/preview/inn.webp)](https://web-design.mereith.dev/inn)
 
@@ -33,6 +33,7 @@ npx skills add https://web-design.mereith.dev -p
 | 想解决的问题 | 从这里开始 |
 | --- | --- |
 | 同一个题材能有几种做法？ | [活动入口](https://web-design.mereith.dev/#festival)对照海报、票根和观众留言，共 [8 组对照](skills/web-design/references/x-picks.md)。 |
+| 想找动效参考或现成项目？ | [动效收藏](https://web-design.mereith.dev/#stringers)按 Stringers「动效与 3D」收录 [10 个项目](skills/web-design/references/stringers-motion.md)，含离线示意、原站演示、实测和 GitHub 链接。 |
 | 怎么做有用的动效？ | [8 个动态案例](https://web-design.mereith.dev/#motion)可以停住行人、拆开镜头、拖动箔面或翻看唱片。 |
 | 选中一项之后，哪些信息要跟着变？ | [听野](https://web-design.mereith.dev/dusk)可以查看声纹线索、确认分类再撤销，核对分项与总数。 |
 | 如何减少模板感？ | [9 条设计原则](skills/web-design/references/design-principles.md)、[风格指南](skills/web-design/references/styles.md)与[旧页面改版](skills/web-design/references/unslop/overview.md)。 |

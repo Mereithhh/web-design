@@ -42,6 +42,13 @@ def build(root=ROOT):
         if missing:
             raise ValueError(f"{name} 引用了不存在的样例 {sorted(missing)}")
 
+    collection = entries(catalog, "motionPicks")
+    if len(collection) != len({row["slug"] for row in collection}):
+        raise ValueError("动效收藏含重复项目")
+    for row in collection:
+        if row.get("study") and row["study"] not in files:
+            raise ValueError(f"动效收藏引用了不存在的样例 {row['study']}")
+
     css = "<style>" + read("base.css") + "</style>"
 
     def page(key):
@@ -55,7 +62,7 @@ def build(root=ROOT):
     # Escape end tags in embedded pages, including their own closing script tags.
     bundle = '<script type="application/json" id="study-assets">' + data.replace("<", r"\u003c") + "</script>"
     html = page("index")
-    for name in ("catalog.js", "gallery.js"):
+    for name in ("catalog.js", "motion-picks.js", "gallery.js"):
         tag = f'<script src="{name}"></script>'
         if html.count(tag) != 1:
             raise ValueError(f"index.html 的 {name} 入口有变")
