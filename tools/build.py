@@ -41,7 +41,8 @@ def package():
     index = {
         "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
         "skills": [{"name": "web-design", "description": description,
-                    "type": "archive", "url": "/web-design.zip", "digest": "sha256:" + digest}]
+                    "type": "archive", "url": f"/web-design.zip?v={digest[:12]}",
+                    "digest": "sha256:" + digest}]
     }
     discovery = SITE / ".well-known" / "agent-skills"
     discovery.mkdir(parents=True)
@@ -80,6 +81,12 @@ def gallery():
         if page.count(original) != 1:
             raise ValueError(f"Expected a single gallery insertion point: {original}")
         page = page.replace(original, replacement)
+    # A returning visitor may still have scripts from an earlier catalog in cache.
+    # Version only the online links, leaving offline HTML and direct URLs intact.
+    for asset in ("catalog.js", "motion-picks.js", "gallery.js", "base.css",
+                  "/install.css", "install.js", "/web-design.zip"):
+        suffix = sha256((SITE / asset.lstrip("/")).read_bytes()).hexdigest()[:12]
+        page = page.replace(f'"{asset}"', f'"{asset}?v={suffix}"')
     path.write_text(page, encoding="utf-8")
 
 
