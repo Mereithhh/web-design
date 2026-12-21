@@ -3,8 +3,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /gallery.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Disposition: attachment; filename="gallery.html"
 /gallery
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Disposition: attachment; filename="gallery.html"
 /web-design.zip
   Content-Disposition: attachment; filename="web-design.zip"
