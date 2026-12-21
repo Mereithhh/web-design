@@ -1,0 +1,71 @@
+header.row {padding:20px 0}
+#brand {font:650 19px/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;gap:10px}
+#brand span {display:inline}
+#brand small {font:400 13px/1.1 "Helvetica Neue",Arial,sans-serif;color:#62645b;letter-spacing:0}
+header nav {align-items:center;gap:clamp(16px,2.1vw,36px)}
+header a {text-decoration:none;font-size:14px;line-height:34px}
+header a:hover,footer a:hover,.downloads a:hover {text-decoration:underline;text-underline-offset:4px}
+#showInstall {border-radius:5px;background:#191c19;padding:0 18px;min-height:40px;color:white;font-weight:550;transition:background-color .18s}
+#showInstall:hover,#copy:hover {background:#383c34}
+#showInstall b {color:var(--accent);margin-left:13px;font:500 18px/1 Arial}
+header [aria-pressed=true]:after {bottom:-24px}
+#filters button,#compare {min-height:38px}
+.intro p {max-width:28em}
+footer {display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap}
+footer nav {display:flex;gap:20px;flex-wrap:wrap}
+footer a {color:#22241e;text-decoration:none}
+#install {margin:auto;background:#fafaf8;color:#1c1e1a;max-width:calc(100vw - 28px);width:550px;height:fit-content;max-height:calc(100dvh - 28px);padding:30px;border-radius:12px;overflow:auto;box-shadow:0 18px 100px #0002}
+#install[open] {display:block}
+#install::backdrop {background:rgba(16,20,16,.52)}
+#install h2 {font-size:26px;letter-spacing:-.04em;line-height:1.25}
+#install .dismiss {border:none;font:400 27px/1 Arial;padding:2px 6px}
+#install p {font-size:15px;margin:14px 0 20px;line-height:1.7;color:#54574f}
+.source {display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:14px}
+#source {background:transparent;border:0;text-align:right;cursor:pointer}
+.copy-row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 14px;background:#eeeFE9;border-radius:6px}
+#command {font:13px/1.65 Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+#copy {flex:none;border:none;background:#191c19;border-radius:4px;color:white;padding:9px 14px;font-size:13px}
+#status {display:block;font-size:13px;height:28px;color:#456118;line-height:28px}
+#install h3 {font-size:15px;margin-top:5px}
+#install blockquote {font-size:15px;margin:6px 0 24px;line-height:1.8;color:#505449;text-wrap:pretty}
+.downloads {display:flex;border-top:1px solid #dbddd6;padding-top:18px;gap:12px 26px;flex-wrap:wrap}
+#install a {padding:3px 0;border:none;border-radius:0}
+@media(max-width:760px){
+ #brand small {display:none}
+ header.row {padding:14px 0}
+ header [aria-pressed=true]:after {bottom:-17px}
+ #brand {font-size:16px;gap:6px}
+ #brand svg {width:26px}
+ #showInstall {padding:0 12px;min-height:38px}
+ header nav {gap:14px}
+ header a,header nav button {font-size:13px}
+}
+@media(max-width:560px){
+ main {padding-inline:5vw}
+ header.row {display:grid;grid-template-columns:1fr auto auto;gap:0 18px;padding-bottom:0;align-items:center}
+ header nav {display:contents}
+ header a {grid-area:1/2}
+ #showInstall {grid-area:1/3}
+ #showInstall b {margin-left:8px}
+ #showCases,#showRules {grid-area:2/1;justify-self:start;min-height:44px;margin-top:9px;font-size:14px}
+ #showRules {grid-column:1/-1;margin-left:68px}
+ header [aria-pressed=true]:after {bottom:-1px}
+ .intro {padding:24px 0 20px}
+ .intro p {margin-top:12px}
+ #filters {gap:7px 6px}
+ #filters button,#compare {min-height:36px}
+ #filters #toggle {padding-right:2px}
+ #install {padding:22px 20px}
+ #install h2 {font-size:22px}
+ .copy-row {display:grid;gap:10px;padding:12px}
+ #copy {justify-self:start}
+ #command {word-break:normal}
+ footer {line-height:1.8}
+}
+@media(max-width:355px){
+ header.row {column-gap:10px}
+ #brand {font-size:14px}
+ #showInstall {padding:0 9px}
+ #showInstall b {display:none}
+ #install {padding:18px 16px}
+}

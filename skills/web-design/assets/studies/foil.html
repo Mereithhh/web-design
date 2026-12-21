@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>色散 · 箔面研究室</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#181820;color:#f1f1f8}
+main{display:grid;grid-template-columns:28% 1fr;min-height:100svh;align-items:center}
+aside{align-self:stretch;padding:40px 0 35px 4vw;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:28px}
+.mono{font-size:12px;color:#c6c8de;letter-spacing:.06em}
+h1{font:italic 8vw/.95 Georgia,serif;letter-spacing:-.075em;margin-left:-.05em}
+h2{font-size:21px;letter-spacing:.11em;margin:15px 0 26px}
+p{font-size:14px;color:#c6c8de;line-height:1.8}
+button{border:1px solid #ffffff44;border-radius:32px;font-size:14px;min-height:41px;padding:7px 16px}
+button[aria-pressed=true]{background:#fff;color:#181820}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+#reset{border:0;padding-left:0}
+canvas{width:100%;display:block;aspect-ratio:1;touch-action:none;cursor:grab;max-height:98svh;object-fit:contain}
+canvas:active{cursor:grabbing}
+@media(max-width:720px){main{display:flex;flex-direction:column;padding:25px 0;justify-content:center}
+aside{display:contents}header,section,footer{width:87%;margin:auto}h1{font-size:20vw}h2{margin:9px 0;font-size:17px}section{margin-top:20px}p br{display:none}footer{order:2}canvas{max-height:none;max-width:480px}nav{margin-top:0}}
+</style>
+<main>
+<aside><header class="mono">SPECTRA　⁄　MATERIAL 01</header>
+<section><h1>Prism.</h1><h2>色散实验室</h2><p>捏住箔面，向一侧拖。<br>看光带怎样沿着折痕分开。</p></section>
+<footer><p class="mono">FINISH　／　表面处理</p><nav><button aria-pressed="true">幻彩</button><button aria-pressed="false">冷银</button><button aria-pressed="false">赤铜</button></nav>
+<button id="reset">↺　展平</button><button id="pinch">捏起一角</button></footer></aside>
+<canvas width="600" height="600" aria-label="带细微颗粒的反光箔，拖动改变褶皱"></canvas>
+</main>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d'),buttons=[...document.querySelectorAll('nav button')]
+const n=c.width,image=ctx.createImageData(n,n),rgb=image.data
+const {sin,cos,exp,sqrt}=Math,grain=new Float32Array(n*n),base=new Float32Array(n*n)
+let origin=[0,0],delta=[0,0],active=false,material=0,raf=0
+// Height field in material coordinates. Cache the relaxed surface and the grain.
+for(let k=0;k<n*n;k++){
+ const x=(k%n)/n-.5,y=(k/n|0)/n-.5
+ base[k]=.027*sin(10*x+4*y+sin(11*y))+.031*cos(8*y-4*x)+.008*cos(28*y+6*x+2*sin(8*x))+.01*sin(24*x+16*y)
+ grain[k]=(Math.random()-.5)*25
+}
+const height=new Float32Array(n*n)
+function paint(){
+ raf=0
+ const [u,v]=origin,[dx,dy]=delta,force=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)
+ const a=cos(angle),b=sin(angle)
+ for(let k=0;k<n*n;k++){
+  let x=(k%n)/n-u-dx,y=(k/n|0)/n-v-dy
+  const along=x*a+y*b,across=y*a-x*b,r=sqrt(x*x+y*y+.0001)
+  height[k]=base[k]+force*(.53*exp(-r*7)+.08*sin(across*55/(1+r*3)+r*4)*exp(-r*4))
+  height[k]-=force*.06*(1+Math.tanh(along*25))*exp(-r*8)
+ }
+ for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){
+  const k=j*n+i,x=i/n-.5,y=j/n-.5,z=height[k]
+  const px=x*.96-y*.22+z*.41,py=y*.96+x*.22+z*.52
+  const edge=.389-Math.max(Math.abs(px),Math.abs(py))
+  const off=4*k
+  if(edge<0){rgb[off+3]=0;continue}
+  // Neighbouring slopes share a moving reflection. Grazing angles reveal the colour bands.
+  const hx=(height[k+1]-height[k-1])*n*.5,hy=(height[k+n]-height[k-n])*n*.5
+  const light=(.66-hx*.61-hy*.41)/sqrt(1+hx*hx+hy*hy)
+  const f=light*11+px*5+py*4+1.6*hy,shine=105*Math.pow(Math.max(0,cos(f*1.8)),16)
+  const luminance=84+64*light+49*sin(f*1.8)+shine+grain[k]+(edge<.002?72:0)
+  for(let ch=0;ch<3;ch++){
+   const tint=material===0?1+.51*cos(f*1.5+ch*2.1):material===1?[.88,.95,1.07][ch]:[1.3,.73,.42][ch]
+   rgb[off+ch]=luminance*tint+shine*.24
+  }
+  rgb[off+3]=255
+ }
+ ctx.putImageData(image,0,0)
+}
+function update(){if(!raf)raf=requestAnimationFrame(paint)}
+function xy(e){
+ const r=c.getBoundingClientRect(),side=Math.min(r.width,r.height)
+ return [(e.clientX-r.left-r.width/2)/side+.5,(e.clientY-r.top-r.height/2)/side+.5]
+}
+c.onpointerdown=e=>{
+ const point=xy(e)
+ if(point.some(x=>x<0||x>=1)||!rgb[4*(Math.floor(point[1]*n)*n+Math.floor(point[0]*n))+3])return
+ origin=point;active=true;c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{
+ if(!active)return
+ const p=xy(e)
+ delta=p.map((v,i)=>Math.max(-.42,Math.min(.42,v-origin[i])));update()
+}
+c.onlostpointercapture=c.onpointercancel=()=>active=false
+buttons.forEach((b,i)=>b.onclick=()=>{material=i;buttons.forEach(el=>el.setAttribute('aria-pressed',el===b));update()})
+document.querySelector('#pinch').onclick=()=>{origin=[.77,.23];delta=[-.27,.24];update()}
+document.querySelector('#reset').onclick=()=>{delta=[0,0];update()}
+paint()
+</script>
+</html>

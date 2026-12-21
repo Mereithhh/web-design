@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小满 · 个人日历 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#e8e3fb;color:#393048}
+
+main{max-width:860px;width:92%;margin:4vh auto}
+
+header{padding:0 2px 21px}
+header b{font-size:23px;font-weight:500}
+
+section{background:#fffdfa;padding:30px 5.2%;border-radius:30px;box-shadow:0 15px 45px #5c45850e}
+
+h1{font:italic 44px/1.15 Georgia,serif}
+small{font-size:13px}
+
+nav{display:flex;background:#edeaf3;border-radius:16px;padding:4px}
+
+nav button{min-width:65px;border-radius:13px;padding:10px;font-size:14px}
+
+nav [aria-pressed=true]{background:white;box-shadow:0 1px 4px #32172114}
+
+.week,#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px}
+
+.week{font-size:13px;color:#7e6d83;margin:28px 0 12px}
+
+#days button{position:relative;border-radius:15px;min-height:48px;font:19px Georgia}
+
+#days button:hover{background:#f2effa}
+
+#days [aria-pressed=true],#days [aria-pressed=true]:hover{background:#492d8a;color:white}
+
+#days button.event:after{content:'';position:absolute;bottom:3px;left:calc(50% - 2px);width:5px;height:5px;background:#dd8c53;border-radius:50%}
+
+h2{font-size:17px;font-weight:550;padding-top:20px;border-top:1px solid #ddd5ea;margin:23px 0 16px}
+
+p{padding:15px 20px;margin-top:10px;border-radius:14px;background:#ede8ff;display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+p:nth-child(2){background:#ffe8d6}
+p:nth-child(3){background:#e1eed7}
+
+time{font:italic 19px Georgia}
+
+@media(max-width:550px){main{margin:26px auto}
+h1{font-size:28px}
+header b{font-size:19px}
+nav button{min-width:46px;padding:9px 5px}
+section{padding:24px 4%;border-radius:18px}
+#days button{min-height:41px;font-size:16px;border-radius:12px}
+p{padding:15px;font-size:14px}
+.week,#days{gap:1px}
+}
+
+</style>
+<main>
+<header class="row"><b>✽　小满日历</b><small>个人计划</small></header>
+<section><div class="row"><h1>June 2026</h1><nav aria-label="日历范围"><button aria-pressed="false">周</button><button aria-pressed="true">月</button></nav></div>
+<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+<div id="days"></div>
+<div aria-live="polite"><h2></h2><div id="plans"></div></div></section></main>
+<script>
+const plans={2:[['08:30','花市']],8:[['16:00','校对菜单']],15:[['11:00','和栗子喝咖啡']],17:[['10:30','选封面纸'],['13:00','试印第一版'],['18:30','看展 · 海边邮局']],19:[['16:00','取样书']],22:[['09:00','晨跑']],26:[['17:00','还书']]}
+const buttons=document.querySelectorAll('nav button')
+let day=17,month=true
+const cells=Array.from({length:30},(_,i)=>{
+ const b=document.createElement('button')
+ b.textContent=i+1;b.setAttribute('aria-label','6月'+(i+1)+'日')
+ if(plans[i+1])b.className='event'
+ b.onclick=()=>{day=i+1;render()}
+ document.querySelector('#days').append(b);return b
+})
+function render(){
+ buttons[0].setAttribute('aria-pressed',!month);buttons[1].setAttribute('aria-pressed',month)
+ cells.forEach((b,i)=>{b.hidden=!month&&Math.floor(i/7)!==Math.floor((day-1)/7);b.setAttribute('aria-pressed',i+1===day)})
+ const list=plans[day]||[]
+ document.querySelector('h2').textContent='6 月 '+day+' 日　·　'+(list.length?list.length+' 件事':'留给自己')
+ document.querySelector('#plans').innerHTML=list.map(([time,task])=>'<p>'+task+'<time>'+time+'</time></p>').join('')
+}
+buttons.forEach((b,i)=>b.onclick=()=>{month=!!i;render()});render()
+</script>
+</html>

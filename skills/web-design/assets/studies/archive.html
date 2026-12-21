@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>层间 · 印刷档案 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f2f2ed;color:#1c211b}
+
+main{max-width:1550px;margin:auto;padding:4.8vw 4vw}
+
+header{align-items:start!important}
+
+h1{font-weight:500;letter-spacing:-.05em;font-size:clamp(40px,6vw,94px);line-height:1.1}
+
+p{font:16px/1.4 Georgia,serif;font-style:italic}
+
+nav{margin:43px 0 16px;border-top:1px solid;padding-top:12px}
+
+button{padding:10px 6px;color:#60645d;margin-left:14px}
+
+button[aria-pressed=true]{color:#131913;box-shadow:inset 0 -2px}
+
+small,.year{font:13px Menlo,monospace}
+
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+
+figure{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--bg);color:var(--fg)}
+
+figure strong{position:absolute;top:3%;left:6%;font-size:clamp(24px,3.9vw,80px);font-weight:550;line-height:1;letter-spacing:-.08em}
+
+figure svg{width:100%;height:100%}
+
+h2{font-size:16px;font-weight:550;margin:15px 0 6px}
+
+article span{font-size:13px;color:#52544d}
+
+.year{float:right;font-variant-numeric:tabular-nums}
+
+.list{display:block}
+
+.list article{display:grid;grid-template-columns:78px 1fr 25% auto;gap:20px;align-items:center;border-top:1px solid #c5c7bd;padding:14px 0}
+
+.list figure strong{font-size:14px}
+.list h2{margin:0}
+
+.list article span,.list article .year{font-size:15px}
+
+@media(max-width:740px){section{grid-template-columns:1fr 1fr;gap:24px 12px}
+figure strong{font-size:7vw}
+nav{margin:30px 0 12px}
+p{font-size:13px}
+h2{font-size:14px;margin-top:8px}
+.list article{grid-template-columns:42px 1fr 20% auto;gap:10px}
+.list figure strong{font-size:9px}
+.list article span,.list article .year,article span,.year{font-size:11px}
+button{margin-left:6px;font-size:14px}
+}
+
+</style>
+<main>
+<header class="row"><h1>层间档案</h1><p>Layers<br>Printed Matter</p></header>
+<nav class="row"><small>INDEX　/　04</small><div><button aria-pressed="true">图像</button><button aria-pressed="false">列表</button></div></nav>
+<section>
+<article><figure style="--bg:#262f8c;--fg:#b9e3ec" aria-hidden="true"><strong>A—Z</strong><svg viewBox="0 0 300 400" fill="currentColor"><ellipse cx="145" cy="245" rx="36" ry="151" transform="rotate(0 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="44" ry="151" transform="rotate(8 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="52" ry="151" transform="rotate(16 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="60" ry="151" transform="rotate(24 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="68" ry="151" transform="rotate(32 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="76" ry="151" transform="rotate(40 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="84" ry="151" transform="rotate(48 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="92" ry="151" transform="rotate(56 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="100" ry="151" transform="rotate(64 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="108" ry="151" transform="rotate(72 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="116" ry="151" transform="rotate(80 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="124" ry="151" transform="rotate(88 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="132" ry="151" transform="rotate(96 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="140" ry="151" transform="rotate(104 145 245)" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="145" cy="245" rx="148" ry="151" transform="rotate(112 145 245)" fill="none" stroke="currentColor" stroke-width="3"/></svg></figure><h2>回声</h2><span>木版</span><span class="year">2023</span></article>
+<article><figure style="--bg:#f098a3;--fg:#79220b" aria-hidden="true"><strong>3/4</strong><svg viewBox="0 0 300 400" fill="currentColor"><circle cx="87" cy="211" r="97"/><circle cx="223" cy="281" r="110"/><path fill="#e8df38" d="M0 320L250 88 172 385Z"/></svg></figure><h2>四分之三拍</h2><span>丝网</span><span class="year">2024</span></article>
+<article><figure style="--bg:#e6ddc4;--fg:#212323" aria-hidden="true"><strong>Rise</strong><svg viewBox="0 0 300 400" fill="currentColor"><path d="M-20 400V330l18 -9 V400Z"/><path d="M11 400V306l18 -9 V400Z"/><path d="M42 400V282l18 -9 V400Z"/><path d="M73 400V258l18 -9 V400Z"/><path d="M104 400V234l18 -9 V400Z"/><path d="M135 400V210l18 -9 V400Z"/><path d="M166 400V186l18 -9 V400Z"/><path d="M197 400V162l18 -9 V400Z"/><path d="M228 400V138l18 -9 V400Z"/><path d="M259 400V114l18 -9 V400Z"/><path d="M290 400V90l18 -9 V400Z"/></svg></figure><h2>塔的侧面</h2><span>铅印</span><span class="year">2025</span></article>
+<article><figure style="--bg:#e95519;--fg:#25251d" aria-hidden="true"><strong>Oo.</strong><svg viewBox="0 0 300 400" fill="currentColor"><circle cx="130" cy="233" r="128"/><circle cx="176" cy="190" r="105" fill="#e95519"/><circle cx="199" cy="176" r="64" fill="#ece5d1"/></svg></figure><h2>昨日的月亮</h2><span>石版</span><span class="year">2026</span></article>
+</section></main>
+<script>
+const buttons=document.querySelectorAll('button')
+buttons.forEach((b,i)=>b.onclick=()=>{
+ document.querySelector('section').classList.toggle('list',!!i)
+ buttons.forEach(el=>el.setAttribute('aria-pressed',b===el))
+})
+</script>
+</html>

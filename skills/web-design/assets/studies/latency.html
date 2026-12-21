@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>检索看板 · 切换柱状图查看明细 · 离线演示</title>
+<style>
+
+*{box-sizing:border-box}button,body{padding:0;margin:0}body{font:16px/1.55 "Helvetica Neue","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}h1,h2,p,figure{margin:0}button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}button:focus-visible,summary:focus-visible{outline:2px solid;outline-offset:3px}button:disabled{opacity:.4;cursor:default}.row{display:flex;align-items:center;justify-content:space-between}i,em{font-style:normal}.mono{font-family:Menlo,monospace}svg{display:block;max-width:100%}.serif{font-family:"Songti SC",STSong,"Times New Roman",serif}a{color:inherit}details summary{cursor:pointer}details summary::-webkit-details-marker{display:none}
+</style>
+
+<style>
+
+body{--muted:#a3a7ac;--hi:#ff9667;--line:#34393f;background:#14171a;color:#f2f4f6;font-size:14px}
+header{border-bottom:1px solid var(--line);padding:0 5.4%;height:70px}header strong{display:flex;font-size:19px;gap:9px;align-items:center;letter-spacing:-.5px}header svg{width:26px}
+header .env{font-size:12px;color:var(--muted);letter-spacing:1px}header .env:before{content:"";display:inline-block;background:#92dab6;width:7px;height:7px;border-radius:100%;margin-right:8px}main{max-width:1220px;margin:auto;padding:25px 5.4%}small{color:var(--muted);font-size:13px}
+h1{font-size:27px;font-weight:550;letter-spacing:-.7px}.badge{border-radius:5px;border:1px solid #484c51;padding:7px 12px;color:#dbdee2;line-height:1.5;font-size:13px}.head{margin-bottom:23px}.head small{display:block;margin-top:4px}
+.plot{border:1px solid var(--line);background:#1b1f23;padding:22px 26px 24px;border-radius:9px}
+.n{font-size:43px;line-height:1.2;letter-spacing:-1.8px;font-weight:500;font-variant-numeric:tabular-nums}.n small{font-size:19px;letter-spacing:0;margin-left:6px}.primary{justify-content:flex-start;gap:18px;margin-top:3px}.primary b{font-weight:450;color:var(--hi);font-size:14px}
+.chart{height:158px;position:relative;margin:19px 0 24px 38px;display:flex;background:repeating-linear-gradient(to bottom,#373c42 0 1px,transparent 1px 33.333%);border-bottom:1px solid #484d51}
+.y{position:absolute;color:var(--muted);font-size:11px;left:-36px;transform:translateY(-50%)}
+.chart button{position:relative;flex:auto;width:8.333%;height:100%;display:flex;align-items:end;justify-content:center}
+.chart button:before{content:"";width:62%;height:var(--v);background:#657383;border-radius:3px 3px 0 0}
+.chart button:hover:before{background:#a0aebe}
+.chart button[aria-pressed=true]:before{background:var(--hi)}
+.chart em{font-size:11px;color:var(--muted);position:absolute;bottom:-25px;font-family:Menlo,monospace}
+.chart [aria-pressed=true] em{color:var(--hi)}
+h2{font-weight:550;font-size:18px;margin:20px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}td,th{padding:11px 0;border-bottom:1px solid var(--line);font-weight:400}
+td:first-child{font-family:Menlo,monospace}th{color:var(--muted);font-size:12px}td:nth-child(2){color:var(--muted)}td:last-child,th:last-child{text-align:right}tr.on td:last-child{color:var(--hi)}
+@media(max-width:699px){header{height:57px}main{padding-top:26px}h1{font-size:23px}.head{margin-bottom:22px}.head small{font-size:12px}.plot{padding:17px 14px}.badge{padding:6px 8px;font-size:12px}
+.chart{margin-left:28px;height:165px}.y{left:-27px}.n{font-size:36px}.n small{font-size:16px}.primary b{font-size:12px}.primary{gap:12px}.chart button:not([aria-pressed=true]) em{display:none}.chart button:first-of-type em,.chart button:last-of-type em{display:block}.chart button:has(+[aria-pressed=true]) em,.chart [aria-pressed=true]+button em{display:none}.chart em{font-size:10px}td:nth-child(2),th:nth-child(2){display:none}td,th{padding:15px 0}h2{font-size:17px}table{font-size:12px}}
+#state[data-ok=true]{color:#afbfd1}.chart button[data-v="820"]::before{background:#a66c56}.chart button[aria-pressed=true]:before{background:#a3c4e6}.chart button[data-v="820"][aria-pressed=true]::before{background:var(--hi)}.chart button[aria-pressed=true]:not([data-v="820"]) em{color:#a3c4e6}
+@media(max-width:370px){.chart{margin-left:25px}.plot{padding-left:10px;padding-right:10px}}
+
+</style>
+<header class=row><strong><svg viewBox="0 0 30 23" fill="none" stroke="currentColor" stroke-width="3.8"><path d="M2 20L11 3M11 20L20 3M20 20L29 3"/></svg>栈桥</strong><span class=env>生产环境 · 演示</span></header>
+<main><div class="row head"><div><h1>检索服务</h1><small class=mono>POST /v1/search</small></div><div class=badge>12 月 18 日 · 14 时</div></div>
+<div class=plot><div class=row><small>请求耗时 · P95</small><small class=mono id=range></small></div><div class="row primary" aria-live=polite><div class=n><span id=num></span><small>ms</small></div><b id=state></b></div>
+<div class=chart><i class="mono y" style="top:0%">900</i><i class="mono y" style="top:33.333333333333336%">600</i><i class="mono y" style="top:66.66666666666667%">300</i><i class="mono y" style="top:100%">0</i>
+<button data-i="0" aria-label="14:00，163 毫秒" data-v="163" style="--v:18.11111111111111%"><em>14:00</em></button>
+<button data-i="1" aria-label="14:05，185 毫秒" data-v="185" style="--v:20.555555555555557%"><em>14:05</em></button>
+<button data-i="2" aria-label="14:10，171 毫秒" data-v="171" style="--v:19%"><em>14:10</em></button>
+<button data-i="3" aria-label="14:15，198 毫秒" data-v="198" style="--v:22%"><em>14:15</em></button>
+<button data-i="4" aria-label="14:20，203 毫秒" data-v="203" style="--v:22.555555555555557%"><em>14:20</em></button>
+<button data-i="5" aria-label="14:25，186 毫秒" data-v="186" style="--v:20.666666666666668%"><em>14:25</em></button>
+<button data-i="6" aria-label="14:30，246 毫秒" data-v="246" style="--v:27.333333333333332%"><em>14:30</em></button>
+<button data-i="7" aria-label="14:35，820 毫秒" data-v="820" style="--v:91.11111111111111%"><em>14:35</em></button>
+<button data-i="8" aria-label="14:40，350 毫秒" data-v="350" style="--v:38.888888888888886%"><em>14:40</em></button>
+<button data-i="9" aria-label="14:45，238 毫秒" data-v="238" style="--v:26.444444444444443%"><em>14:45</em></button>
+<button data-i="10" aria-label="14:50，210 毫秒" data-v="210" style="--v:23.333333333333332%"><em>14:50</em></button>
+<button data-i="11" aria-label="14:55，188 毫秒" data-v="188" style="--v:20.88888888888889%"><em>14:55</em></button></div></div>
+<h2><span id=clock></span> 的慢请求</h2><table><thead><tr><th>请求编号</th><th>节点</th><th>最慢环节</th><th>总耗时</th></tr></thead><tbody></tbody></table></main>
+<script>let all=[...document.querySelectorAll('.chart button')];all.forEach((b,i)=>b.onclick=()=>{
+all.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));const v=+b.dataset.v,t=b.innerText||b.textContent;
+document.querySelector('#clock').textContent=t;
+document.querySelector('#num').textContent=v;document.querySelector('#range').textContent=t+' – '+(all[i+1]?.textContent||'15:00');
+document.querySelector('#state').dataset.ok=v<=500;document.querySelector('#state').textContent=v>500?'超过 500 ms 阈值':'阈值内';
+document.querySelector('tbody').innerHTML=[51,29,17].map((a,j)=>'<tr class="'+(v+a>500?'on':'')+'"><td>rq_'+(126581+i*723+j*61).toString(16)+'</td><td>sg-'+(j+1)+'</td><td>'+(i===7?'索引读取':['查询改写','结果排序','索引读取'][j])+'</td><td class=mono>'+(v+a)+' ms</td></tr>').join('')});all[7].click()
+</script>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>侧记 · 研究工作台 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f5f6fb;color:#292942;--ink:#5443bf}
+
+header{padding:18px 5%;background:white;border-bottom:1px solid #dedeea}
+header strong{font-weight:650;font-size:20px;letter-spacing:-.03em}
+i{display:inline-block;width:24px;height:20px;background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px);transform:skew(-15deg);vertical-align:-2px}
+
+main{max-width:1200px;width:90%;margin:4vh auto}
+small,time{font-size:13px;color:#676981}
+h1{font-size:clamp(24px,3vw,44px);font-weight:620;margin:4px 0 21px;letter-spacing:-.035em}
+
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:20px}
+
+section{background:white;padding:24px;border:1px solid #e1e1ec;border-radius:14px}
+
+h2{font-size:17px;margin-bottom:16px}
+h2 small{font-weight:400}
+
+button{display:block;width:100%;text-align:left;border:1px solid #e1e2ef;border-radius:9px;padding:16px 18px;margin:12px 0 0}
+
+button:hover{background:#f9f8ff}
+
+button[aria-pressed=true]{background:#f1efff;border-color:#7866e6;box-shadow:inset 3px 0 var(--ink)}
+
+button b{font-size:16px}
+button span{font-size:13px;margin-top:12px;color:var(--ink)}
+
+#track{height:57px;display:flex;gap:3px;align-items:center;margin-bottom:16px}
+
+#track span{flex:1;background:#ced0e3;border-radius:3px}
+
+#track span.on{background:var(--ink)}
+
+p{line-height:1.9;font-size:15px}
+article{border-top:1px solid #e7e7ef;padding-top:20px}
+
+mark{background:#e6dfff;color:#302469}
+article small{display:block;margin:4px 0 6px}
+
+footer{font-size:12px;color:#676981;margin-top:20px}
+
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:12px}
+section{padding:15px}
+main{margin-top:19px}
+button{padding:11px 12px;margin-top:8px}
+button b,button time{font-size:14px}
+button span{margin-top:3px}
+h2{margin-bottom:9px}
+#track{height:36px}
+article{padding-top:10px}
+}
+
+</style>
+<header class="row"><strong><i></i>　侧记</strong><small>研究库　/　访谈 06</small></header>
+<main><small>体验研究　·　访谈摘录</small><h1>第一次创建共享空间</h1>
+<div class="grid">
+<section><h2 class="row">关键发现 <small>3 条</small></h2>
+<button><b>邀请之前，先确认谁能看见</b><span class="row">权限边界 <time>02:15 ↗</time></span></button>
+<button><b>邀请发出后缺少回执</b><span class="row">操作反馈 <time>06:30 ↗</time></span></button>
+<button><b>团队成员找不到上次的空间</b><span class="row">回访路径 <time>09:48 ↗</time></span></button>
+</section>
+<section aria-live="polite"><h2 class="row">原话定位 <time id="time" class="mono"></time></h2>
+<div id="track" aria-hidden="true"></div><article><small>研究员</small><p></p><br><small>参与者 06</small><p><mark></mark></p></article></section></div>
+<footer>示例访谈　·　点选发现回看上下文</footer></main>
+<script>
+const source=[
+ ['02:15','邀请同事的时候，哪一步你停了一下？','我想先看看他们进来以后能读到哪些文档。要是能用访客视角看一眼，我就敢发了。'],
+ ['06:30','点完邀请之后，你做了什么？','我又去群里问了一遍。窗口自己关掉了，我不确定他有没有收到。'],
+ ['09:48','第二天你怎么回到这个空间？','我翻了半天聊天记录，最后还是点了同事昨天发来的链接。']
+]
+const track=document.querySelector('#track')
+for(let i=0;i<76;i++){
+ const s=document.createElement('span')
+ s.style.height=(14+82*Math.abs(Math.cos(.24*i)*Math.sin(.81*i)))+'%';track.append(s)
+}
+const items=document.querySelectorAll('button')
+function openNote(i){
+ const [time,prompt,quote]=source[i], [m,s]=time.split(':').map(Number)
+ items.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ Array.from(track.children).forEach((bar,n)=>bar.classList.toggle('on',n/76<(m*60+s)/720))
+ document.querySelector('#time').textContent=time+' / 12:00'
+ document.querySelector('article p').textContent=prompt
+ document.querySelector('mark').textContent=quote
+}
+items.forEach((b,i)=>b.onclick=()=>openNote(i))
+openNote(1)
+</script>
+</html>

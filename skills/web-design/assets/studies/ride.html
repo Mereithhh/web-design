@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沿河走 · 骑行手册 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f3f1df;color:#143e34;--mark:#c53c20}
+
+main{width:min(90%,1160px);margin:auto;padding:27px 0}
+
+header{border-bottom:2px solid;padding-bottom:16px}
+header b{font-size:20px;font-style:italic;letter-spacing:-.05em}
+small{font-size:11px;letter-spacing:.09em}
+
+h1{font-size:clamp(36px,5.1vw,76px);letter-spacing:-.04em;line-height:1.1}
+section{padding:35px 0 28px}
+
+nav{display:flex;border:1px solid;border-radius:30px;padding:3px}
+
+button{font-size:14px;padding:10px 19px;border-radius:24px}
+
+nav [aria-pressed=true]{background:#143e34;color:white}
+
+.map{position:relative;background-color:#e2e4c7;background-image:linear-gradient(90deg,#5274601f 1px,transparent 1px),linear-gradient(#5274601f 1px,transparent 1px);background-size:40px 40px;border:1px solid;overflow:hidden}
+
+.map svg{width:100%;height:clamp(300px,32vw,430px)}
+path{vector-effect:non-scaling-stroke;fill:none}
+
+#route{stroke:#103f34;stroke-width:5;stroke-linecap:round}
+
+.map button{position:absolute;transform:translate(-50%,-50%);border:2px solid #154434;font:16px Menlo,monospace;padding:0;background:#ffffeb;width:44px;height:44px}
+
+.map button[aria-pressed=true]{background:var(--mark);color:#fff;border-color:#fff;box-shadow:0 0 0 7px #c53c2038}
+
+.map b,.key{position:absolute;font:12px Menlo,monospace}
+.map b{top:16px;left:18px}
+.key{bottom:12px;right:16px}
+
+aside{padding:23px 0;display:grid;grid-template-columns:20% 28% auto;align-items:center;gap:10px;border-bottom:1px solid}
+
+h2{font-size:26px;font-weight:600}
+aside strong{font-size:17px;color:var(--mark)}
+p{font-size:15px;line-height:1.8}
+
+footer{font-size:12px;margin-top:18px}
+
+@media(max-width:640px){section{display:block;padding:23px 0 18px}
+nav{margin-top:20px;width:fit-content}
+aside{grid-template-columns:32% 1fr}
+h2{font-size:21px}
+aside strong{font-size:14px}
+p{grid-column:1/-1}
+.map button{width:36px;height:36px;font-size:13px}
+small{letter-spacing:0;font-size:10px}
+.map svg{height:280px}
+}
+
+</style>
+<main>
+<header class="row"><b>↗ RIVER CLUB</b><small class="mono">LOOP 03　/　12.0 KM</small></header>
+<section class="row"><h1>沿河向北。</h1><nav aria-label="路线视图"><button aria-pressed="true">地图</button><button aria-pressed="false">里程</button></nav></section>
+<div class="map">
+<svg viewBox="0 0 1000 370" preserveAspectRatio="none" aria-hidden="true">
+<g id="terrain">
+<path stroke="#a7c79f" stroke-width="72" d="M-10 102Q53 156 218 46T540 -50M875 400L1010 267"/>
+<path stroke="#b0d1d9" stroke-width="79" d="M-30 263C140 386 303 116 425 170S619 348 743 176S919 125 1020 14"/>
+<g stroke="#fffdeb" stroke-width="7"><path d="M41 -20L349 400 M98 -10L393 388M176 -1L470 390 M245 0L525 377 M310 -17L574 361M506 -20L833 399 M561 -10L869 370M786 -20L1020 291M880 -5L1030 184"/>
+<path d="M-10 101L300 -9M-10 190L559 -9M266 392L1016 124M559 392L1010 230M-10 316L810 3"/></g>
+<path stroke="#fffdf3" stroke-width="14" d="M300 -10L564 389M696 -10L849 392M-10 354L1009 36"/></g>
+<path id="route" d=""/>
+</svg><b>↑ N</b><span class="key">示意路线</span></div>
+<aside aria-live="polite"><strong class="mono"></strong><h2></h2><p></p></aside><footer class="row"><span>选择站点查看路况</span><span>河岸骑行手册 / 03</span></footer></main>
+<script>
+const stops=[
+ [10,66,0,'南堤起点','从木栈道旁的绿道出发，沿河向北。'],
+ [32,29,3,'白石渡口','沿旧渡口下坡，石板路结束后回到河岸。'],
+ [54,58,6,'老铁桥','桥坡长 240 米，前半段最陡。桥顶能看见水塔。'],
+ [72,42,9,'河畔书亭','穿过水杉林，书亭背面有一间修车铺。'],
+ [90,18,12,'北岸水塔','塔下是终点，向东走到有轨车站。']]
+const $=s=>document.querySelector(s)
+let current=2
+const markers=stops.map((stop,i)=>{
+ const btn=document.createElement('button')
+ btn.textContent='0'+(i+1);btn.setAttribute('aria-label',btn.textContent+' '+stop[3])
+ btn.onclick=()=>pick(i);$('.map').append(btn);return btn
+})
+function pick(idx){
+ current=idx
+ markers.forEach((m,i)=>m.setAttribute('aria-pressed',idx===i))
+ const [,,km,name,desc]=stops[idx]
+ $('strong').textContent=km.toFixed(1)+' km';$('h2').textContent=name;$('p').textContent=desc
+}
+function draw(line){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',line===i))
+ $('#terrain').style.display=line?'none':''
+ $('.map b').textContent=line?'0 km → 12 km':'↑ N'
+ $('#route').setAttribute('d',line?'M100 185 H900':'M100 244 Q179 241 208 196 T320 107 L378 97 402 135 482 151 540 215 Q680 255 720 155 L773 113 816 83 900 67')
+ markers.forEach((m,i)=>{m.style.left=(line?10+stops[i][2]*80/12:stops[i][0])+'%';m.style.top=(line?50:stops[i][1])+'%'})
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>draw(i))
+draw(0);pick(current)
+</script>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湿地 · 合成声景 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#091914;color:#e6f2d6}
+
+main{min-height:100svh;display:grid;grid-template-columns:1fr 1fr;position:relative}
+
+figure{position:relative;background:url(img/fog.webp) 38% center/cover;min-height:340px}
+
+figure:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#071f18aa,transparent 60%)}
+
+figcaption{position:absolute;bottom:6%;left:8%;letter-spacing:.18em;font-size:12px}
+
+section{padding:5vw 6vw;display:flex;flex-direction:column}
+
+header{font-size:14px;letter-spacing:.1em;color:#bdd6b7}
+
+article{margin:auto 0;padding:50px 0}
+
+h1{font-size:clamp(54px,8.2vw,128px);font-weight:400;letter-spacing:-.055em;line-height:1.1;font-style:italic}
+p{letter-spacing:.19em;margin:12px 0 34px;color:#bfd2bc}
+
+#levels{height:86px;display:flex;gap:3px;align-items:center}
+
+i{flex:1;background:#b3e997;border-radius:2px;opacity:.7;transform:scaleY(.7)}
+
+.live i{animation:pulse 1.6s infinite alternate}
+
+@keyframes pulse{from{transform:scaleY(.33)}
+to{transform:scaleY(1.1);opacity:1}
+}
+
+button{border:1px solid #b3e997;background:#b3e997;color:#0d271c;border-radius:60px;padding:14px 30px;min-width:125px}
+
+label{font-size:13px;display:flex;align-items:center;gap:12px}
+input{width:11vw;min-width:72px}
+footer{color:#a9c2aa;font-size:12px;line-height:1.9}
+
+@media(max-width:700px){main{display:block}
+figure{height:37svh;min-height:220px}
+section{padding:26px 7%}
+article{padding:32px 0}
+p{font-size:14px;margin:8px 0 23px}
+#levels{height:70px}
+input{width:23vw}
+button{padding:12px 19px;min-width:100px}
+}
+
+</style>
+<main>
+<figure role="img" aria-label="林中水瀑"><figcaption class="mono">01　/　WATER</figcaption></figure>
+<section><header class="row"><span>声景练习</span><span class="mono">SYNTH　01</span></header>
+<article><h1 class="serif">Underfall</h1><p>雨林深处，瀑布以南。</p><div id="levels" aria-hidden="true"></div>
+<div class="row"><button aria-pressed="false">▶　播放</button><label>音量<input type="range" value="22" max="100"></label></div></article>
+<footer>合成水声　/　低通滤波白噪声<br>声音在本机生成，离开页面自动暂停。</footer></section></main>
+<script>
+const level=document.querySelector('#levels'), key=document.querySelector('button'), vol=document.querySelector('input')
+for(let n=0;n<75;n++){
+ const i=document.createElement('i')
+ i.style.height=(9+83*Math.abs(Math.sin(n*.127)*Math.sin(n*4.7+.32)))+'%'
+ i.style.animationDelay=-n*.23+'s'
+ level.append(i)
+}
+let ctx,gain
+function build(){
+ ctx=new AudioContext()
+ const buffer=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
+ const wave=buffer.getChannelData(0)
+ for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1
+ const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter()
+ source.buffer=buffer; source.loop=true; filter.frequency.value=1050
+ gain=ctx.createGain();gain.gain.value=vol.value/140
+ source.connect(filter).connect(gain).connect(ctx.destination);source.start()
+}
+function toggle(play){
+ if(play){if(!ctx)build();ctx.resume()}else if(ctx)ctx.suspend()
+ key.setAttribute('aria-pressed',play)
+ key.textContent=play?'Ⅱ　暂停':'▶　播放'
+ level.classList.toggle('live',play)
+}
+key.onclick=()=>toggle(!level.classList.contains('live'))
+vol.oninput=()=>{if(gain)gain.gain.setTargetAtTime(vol.value/140,ctx.currentTime,.03)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false)})
+</script>
+</html>

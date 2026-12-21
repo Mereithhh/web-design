@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水庭 · 林间旅宿 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{color:#fffef2;background:#0e201d url(img/inn.webp) 63% 50%/cover no-repeat;min-height:100svh}
+
+main{background:linear-gradient(90deg,#061715c9,transparent 85%),linear-gradient(0deg,#061b19d9,transparent 42%);padding:0 6%;min-height:100svh;display:flex;flex-direction:column}
+
+header{padding:25px 0;border-bottom:1px solid #fff5;font-size:13px;letter-spacing:2px}
+
+b{font-size:22px;font-weight:400;letter-spacing:4px}
+b span{margin-left:14px;font-size:11px;letter-spacing:2px}
+
+section{margin:auto 0;padding:52px 0 68px}
+h1{font-weight:400;font-size:clamp(50px,7.4vw,126px);line-height:1.22;letter-spacing:.055em;margin:.29em 0}
+
+p{font-size:15px;line-height:1.95;letter-spacing:.1em}
+small{font-size:11px;letter-spacing:.25em}
+
+footer{display:grid;grid-template-columns:1fr 1.35fr auto;align-items:center;gap:24px;border-top:1px solid #fff7;padding:28px 0 38px}
+
+nav{display:flex;gap:24px}
+button{font-size:15px;letter-spacing:.1em;padding:11px 0;color:#dadbd1;border-bottom:1px solid transparent}
+button[aria-pressed=true]{color:white;border-color:white}
+
+#facts{font-size:14px;letter-spacing:.08em}
+#rate{font-size:25px}
+#rate small{letter-spacing:1px}
+
+@media(max-width:720px){main{background:linear-gradient(180deg,#041312a1,transparent 64%,#051715ee 94%)}
+section{margin:10vh 0 auto;padding:0 0 120px}
+header{padding:20px 0;font-size:11px}
+b{font-size:17px}
+b span{font-size:9px;margin-left:4px}
+footer{grid-template-columns:1fr auto;gap:16px 4px;padding:16px 0 25px}
+nav{gap:16px}
+#facts{grid-row:2;grid-column:1/-1}
+p{font-size:13px}
+#rate{font-size:21px}
+}
+
+</style>
+<main>
+<header class="row"><b class="serif">水庭<span>SUITEI</span></b><span>林间旅宿　/　湖畔</span></header>
+<section><small class="serif">A STILL RETREAT</small><h1 class="serif">听水声，<br>住一晚。</h1><p>日暮亮灯。隔岸的杉林，<br>在窗前又长了一遍。</p></section>
+<footer><nav aria-label="房型"><button aria-pressed="true">临水间</button><button aria-pressed="false">听松间</button></nav>
+<div id="facts" aria-live="polite">一层　·　双人床　·　亲水露台</div><div id="rate" class="serif" aria-live="polite">¥ 1,260 <small>/ 晚</small></div></footer>
+</main>
+<script>
+const rooms=document.querySelectorAll('nav button')
+rooms.forEach((b,i)=>b.onclick=()=>{
+ rooms.forEach(el=>el.setAttribute('aria-pressed',el===b))
+ document.querySelector('#facts').textContent=i?'二层　·　双床　·　林景阳台':'一层　·　双人床　·　亲水露台'
+ document.querySelector('#rate').firstChild.nodeValue=i?'¥ 980 ':'¥ 1,260 '
+})
+</script>
+</html>

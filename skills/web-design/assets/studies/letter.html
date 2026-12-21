@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素笺 · 独立译者来信</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{color:#282826;background:#fff}
+main{max-width:1120px;margin:auto;padding:12vh 7vw 8vh;display:grid;grid-template-columns:1fr 34%;gap:7vw;align-items:start}
+header{display:flex;align-items:center;gap:18px;margin-bottom:42px}
+small{color:#74736d;font:13px Georgia,serif}
+h1{font-size:20px;letter-spacing:.08em;font-weight:500}
+.stamp{width:59px;transform:rotate(-7deg);color:#ac3323}
+article{font:clamp(19px,2vw,24px)/1.95 "Songti SC",STSong,serif}
+p{margin-bottom:1.1em}
+button{position:relative;color:#9e4029;line-height:1.5}
+button:after{content:'';position:absolute;inset:auto -4px 1px;height:.15em;border-top:1.3px solid #b9593f;transform:rotate(-3deg);border-radius:45%}
+button[aria-pressed=true]:after{inset:-5px -10px;height:auto;border:1.4px solid #b9593f;border-radius:60% 49% 57% 50%;transform:rotate(-6deg)}
+aside{margin-top:173px;max-width:265px;align-self:start;position:relative;font-size:15px;line-height:1.9}
+aside small{color:#96432e}
+aside p{margin-top:10px}
+aside:before{content:'';position:absolute;left:-24px;width:1px;height:100%;background:#e1dfdb}
+.sign{width:134px}
+@media(max-width:740px){main{display:block;padding:8vh 9vw}header{margin-bottom:29px}aside{margin:31px 0 0 15px;max-width:none}aside:before{left:-14px}article{font-size:18px}}
+</style>
+<main>
+<article><header>
+<svg class="stamp" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="2" y="2" width="56" height="56" rx="5"/>
+<path d="M9 17H27M9 22H27M9 27H27M18 8V52M10 11H26M10 37L10 48M26 37V48M9 34L17 27L26 34H9ZM35 9V26H51V9ZM33 32H53M36 38H50M34 52V44H52V52ZM43 26V40"/></svg>
+<div><h1>林言　译者</h1><small>Letters from a translator</small></div></header>
+<p>你好。我的工作，是把一种语言里的日常，安放进另一种语言里。</p>
+<p>这阵子在译一本写海的小书，卡在了<button aria-pressed="true">潮间带</button>这个词上。</p>
+<p>如果你也喜欢<button aria-pressed="false">小地方的故事</button>，或许可以从我的<button aria-pressed="false">书架</button>开始。</p>
+<svg class="sign" viewBox="0 0 159 56" fill="none" stroke="#44443f" stroke-width="1.25" stroke-linecap="round" aria-label="手写落款"><path d="M4 40Q62 26 52 5Q42 -6 21 43Q22 52 68 26L47 43L69 30Q54 57 100 21L76 43Q145 -26 119 18Q96 56 88 49Q84 42 131 23L117 39L137 26L125 42L154 31M40 47Q68 41 143 45M65 17l4 -4"/></svg>
+</article>
+<aside aria-live="polite"><small></small><p></p></aside>
+</main>
+<script>
+const notes=[
+ ['01　/　翻译手记','原句只有一个词。后来我写成「潮水退去，石头露出来的那段海岸」。于是，下一句里的孩子有了落脚的地方。'],
+ ['02　/　在写的故事','一间修伞铺，一班只在早晨靠岸的渡船。每隔两周，我去记录一位小镇居民的生活。'],
+ ['03　/　书架一角','《沿堤走》写给散步的人。《晚潮》是十二封从港口寄出的信。']
+]
+const buttons=document.querySelectorAll('button')
+function change(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ document.querySelector('aside small').textContent=notes[i][0]
+ document.querySelector('aside p').textContent=notes[i][1]
+}
+buttons.forEach((b,i)=>b.onclick=()=>change(i))
+change(0)
+</script>
+</html>

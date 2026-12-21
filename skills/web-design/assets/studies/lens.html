@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镜内 · 光圈演示</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#ebeeed;color:#212529}
+main{max-width:1550px;min-height:max(100svh,580px);display:flex;flex-direction:column;margin:auto;padding:0 5vw}
+header{padding:25px 0 20px;border-bottom:1px solid #9fa7a8}
+header b{font-size:18px}
+.mono{font-size:12px;letter-spacing:.04em}
+#stage{position:relative;display:grid;place-items:center;flex:1;min-height:330px}
+#stage svg{position:absolute;inset:0;height:100%;width:100%}
+h1{font:600 clamp(38px,5.2vw,83px)/1 Arial;letter-spacing:-.08em}
+.intro{position:absolute;top:6%;left:0}
+.intro span{display:block;color:#535c62;margin:8px 0}
+#read{position:absolute;right:0;bottom:6%;font-size:14px;text-align:right}
+#read b{font:normal 33px/1.2 Menlo,monospace;letter-spacing:-.07em}
+footer{padding:23px 0 35px;border-top:1px solid #9fa7a8;display:grid;grid-template-columns:1fr 1fr auto;gap:4vw;align-items:start}
+label{display:block;font-size:14px}
+input{width:100%;margin:12px 0;accent-color:#e95923}
+button{padding:11px 20px;background:#22272a;color:white;border-radius:4px;font-size:14px}
+button:focus-visible{outline-color:#151718}
+p{grid-column:1/-1;font-size:14px;color:#42474a;margin-top:-2vw}
+@media(max-width:630px){footer{grid-template-columns:1fr 1fr;gap:12px}header b{font-size:15px}header .mono{font-size:10px}#read b{font-size:25px}footer p{margin:2px 0}button{grid-column:1/-1}#stage{min-height:340px}}
+</style>
+<main>
+<header class="row"><b>镜内　⁄　光学手册</b><span class="mono">PLATE 02　　LENS ASSEMBLY</span></header>
+<div id="stage">
+<svg viewBox="0 0 1020 500" role="img" aria-label="分离镜筒、两片玻璃与可变光圈的轴测示意图">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#171b1f"/><stop offset=".09" stop-color="#777f85"/><stop offset=".23" stop-color="#3a4044"/><stop offset=".5" stop-color="#17191c"/><stop offset=".75" stop-color="#0c0f12"/><stop offset=".96" stop-color="#373a40"/><stop offset="1" stop-color="#17181c"/></linearGradient>
+<linearGradient id="chrome" x2=".45" y2="1"><stop stop-color="#282d30"/><stop offset=".19" stop-color="#ddd"/><stop offset=".36" stop-color="#737c82"/><stop offset=".47" stop-color="#313b40"/><stop offset=".7" stop-color="#b9c0bf"/><stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#515559"/></linearGradient>
+<radialGradient id="glass" cx=".44" cy=".49" r=".56"><stop stop-color="#070b1c"/><stop offset=".44" stop-color="#12302e"/><stop offset=".74" stop-color="#4a918c"/><stop offset=".85" stop-color="#192736"/><stop offset="1" stop-color="#8cacca"/></radialGradient>
+<radialGradient id="shadow"><stop stop-opacity=".27"/><stop offset="1" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="assembly">
+<path d="M30 0H990" stroke="#4d555b" stroke-dasharray="6 6"/>
+<g id="parts"></g></g>
+</svg>
+<div class="intro"><h1>50 mm</h1><span class="mono">STANDARD　/　结构示意</span></div>
+<div id="read"><b></b><div>光圈值</div></div>
+</div>
+<footer><label>拆解程度　<output></output><input type="range" value="85" aria-label="拆解程度"></label>
+<label>光圈大小<input type="range" id="iris" min="0" max="6" value="4" aria-label="光圈大小"></label><button>合起镜筒</button>
+<p aria-live="polite"></p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),spread=$('input'),iris=$('#iris'),low=matchMedia('(prefers-reduced-motion: reduce)')
+function ring(r,depth,fill,inner){
+ const rim=fill==='url(#wall)'?'#1c2025':'url(#chrome)'
+ return `<path fill="${fill}" d="M0 ${-r}H${depth}A${.54*r} ${r} 0 0 1 ${depth} ${r}H0Z"/>
+ <g transform="scale(.54 1)"><circle r="${r}" fill="${rim}" stroke="#13171c" stroke-width="2"/><circle r="${r-4}" fill="#1d2124" stroke="#82888a"/><circle r="${inner}" fill="#0a1015" stroke="url(#chrome)" stroke-width="3"/></g>`
+}
+function ribs(r,n){
+ return Array.from({length:n},(_,i)=>`<path d="M${i*3+1} ${-r}a${r*.54} ${r} 0 0 1 0 ${2*r}" fill="none" stroke="${i%2?'#070709':'#63686a'}" stroke-width="1.6"/>`).join('')
+}
+function lens(r){
+ return `<g transform="scale(.54 1)"><circle r="${r}" fill="url(#glass)" stroke="#acbcc5" stroke-width="4"/>
+ <ellipse cx="-28" cy="-47" rx="54" ry="17" fill="white" transform="rotate(-34)" opacity=".32"/><path d="M-70 54Q-24 119 52 69" fill="none" stroke="#a3eaca" stroke-width="4" opacity=".63"/></g>`
+}
+const parts=[
+ ring(137,56,'url(#wall)',105)+ribs(137,19)+lens(99),
+ lens(107),
+ ring(123,14,'url(#chrome)',99)+'<g id="leaves" transform="scale(.54 1)"></g>',
+ lens(112),
+ ring(149,62,'url(#wall)',126)+ribs(149,19)+`<g transform="scale(.54 1)">
+ ${Array.from({length:12},(_,i)=>`<path d="M0 -131v-10" transform="rotate(${i*30})" stroke="${i?'#ddd':'#f95d2c'}" stroke-width="3"/>`).join('')}
+ <circle r="123" fill="none" stroke="#687074" stroke-width="2"/><circle r="116" fill="none" stroke="#505659" stroke-width="3"/></g>`+lens(109)
+]
+$('#parts').innerHTML=parts.map((s,i)=>`<g class="part"><ellipse cy="166" rx="107" ry="17" fill="url(#shadow)"/>${s}</g>`).join('')
+const nodes=document.querySelectorAll('.part')
+let raf=0
+function render(){
+ const t=+spread.value/100,stop=[16,11,8,5.6,4,2.8,2][iris.value],radius=182/stop
+ nodes.forEach((el,i)=>el.setAttribute('transform',`translate(${510+(2-i)*(51+148*t)} 0)`))
+ $('#leaves').innerHTML='<circle r="98" fill="#d8eff8"/>'+Array.from({length:10},(_,i)=>`<path transform="rotate(${36*i})" d="M${radius} 0L${radius*.809} ${radius*.588}L31 93A98 98 0 0 0 79 58Z" stroke="#15181c" fill="url(#wall)"/>`).join('')
+ $('output').textContent=spread.value+'%';$('#read b').textContent='ƒ / '+stop
+ iris.setAttribute('aria-valuetext','f/'+stop)
+ $('button').textContent=t>.4?'合起镜筒':'展开镜筒'
+ $('p').textContent=t<.4?'镜片沿同一根光轴排列。展开后可以看到中间的光圈。':'中央是光圈叶片。向右调大开口，光圈值变小，进光量增加。'
+}
+function layout(){
+ const portrait=$('#stage').clientWidth<$('#stage').clientHeight*1.16
+ $('#stage svg').setAttribute('viewBox',portrait?'0 0 720 990':'0 0 1020 500')
+ $('#assembly').setAttribute('transform',portrait?'translate(360 495) rotate(-56) translate(-510 0)':'translate(510 250) rotate(-12) translate(-510 0)')
+ render()
+}
+spread.oninput=()=>{cancelAnimationFrame(raf);render()}
+iris.oninput=render
+$('button').onclick=()=>{
+ cancelAnimationFrame(raf)
+ const start=performance.now(),a=+spread.value,b=a>40?0:100
+ function tween(now){
+  const t=low.matches?1:Math.min(1,(now-start)/630)
+  spread.value=a+(b-a)*(.5-.5*Math.cos(Math.PI*t));render()
+  if(t<1)raf=requestAnimationFrame(tween)
+ }
+ tween(start)
+}
+new ResizeObserver(layout).observe($('#stage'))
+layout()
+</script>
+</html>

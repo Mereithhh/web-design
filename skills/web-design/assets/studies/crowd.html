@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>散场以后 · 观众手记</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{color:#fffef6;background:#11110f;--star:#faff64}
+main{min-height:max(580px,100svh);display:flex;flex-direction:column;overflow:hidden}
+header{margin:0 5%;height:78px;border-bottom:1px solid #ffffff38;font-size:14px}
+b{display:flex;align-items:center;gap:13px;font-size:19px;letter-spacing:.08em}
+svg.logo{width:40px;fill:var(--star)}
+header span,.meta{font:12px Menlo,monospace;letter-spacing:.06em}
+#pause{padding:10px;color:#ddd}
+section{text-align:center;position:relative;z-index:1;margin:clamp(24px,6vh,64px) auto 3px;width:94%}
+.meta{color:var(--star)}
+h1{font:normal clamp(52px,10.7vw,157px)/1 Georgia,serif;letter-spacing:-.075em;margin:.1em 0 .16em}
+em{font-weight:normal;padding-right:.08em}
+#quote{font:500 clamp(17px,2vw,24px)/1.55 "Songti SC",serif;min-height:1.6em;letter-spacing:.025em;text-wrap:balance}
+#pick{background:var(--star);color:#10100e;padding:11px 22px;margin:21px 0 0;border-radius:30px;font-size:15px;font-weight:bold}
+#pick:focus-visible{outline-color:white}
+#floor{flex:1;position:relative;min-height:220px;isolation:isolate;touch-action:pan-y;overflow:hidden}
+.person{position:absolute;left:0;bottom:0;transform-origin:50% 95%;will-change:transform;color:#fffcf1}
+.person svg{width:100%;overflow:visible}
+.person:hover,.person:focus-visible,.person.chosen{color:var(--star)}
+.person.chosen,.person:focus-visible{z-index:2}
+.person:focus-visible{outline:none;filter:drop-shadow(0 0 4px var(--star))!important}
+.person.chosen{filter:none!important}
+@media(max-width:650px){header{height:65px}header span{display:none}b{font-size:16px}h1{font-size:16.5vw;max-width:5em;line-height:.93;margin:.32em auto}#quote{min-height:3.15em;max-width:16em;margin:auto}section{margin-top:32px}#floor{min-height:237px}#pick{margin-top:13px}}
+</style>
+<main>
+<header class="row"><b><svg class="logo" viewBox="0 0 48 34" aria-hidden="true"><path d="M0 6h20v22H0zM23 6l25-6v34l-25-6z"/></svg>散场以后</b><span>INDEPENDENT CINEMA　 /　 07</span><button id="pause">Ⅱ　暂停人群</button></header>
+<section><p class="meta" id="seat">观 众 手 记　 /　 AFTER HOURS</p>
+<h1>After the <em>show.</em></h1>
+<p id="quote" aria-live="polite">灯亮以后，你还记得哪一幕？</p>
+<button id="pick">听听观众怎么说　↘</button></section>
+<div id="floor" role="group" aria-label="点选或按左右方向键换人，读一句观后感"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),floor=$('#floor'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const lines=['「她把车票夹回书里的时候。」','「那场雨下完，街上只剩下红灯。」','「我记得片尾有一把没收的伞。」','「开往海边的夜班车，坐满了人。」','「两个人没说话，却同时笑了。」','「奶奶说，粥快凉了。」','「他没有回头。我还在等他回头。」','「最后一盏灯是放映员关的。」','「那只猫又走回了画面里。」','「字幕走完，身后还有人在唱。」']
+// Each silhouette has its own ink contours, cut of hair, expression and clothing.
+function portrait(i){
+ const ink='#11110f',shirt=i%3===1?'currentColor':ink
+ const hair=[
+ 'M20 55Q4 26 26 18Q32 0 56 11Q85 6 85 37L80 51L73 50L70 28Q52 43 29 32L27 58Z',
+ 'M15 81Q7 34 25 22Q13 1 39 3Q56 0 57 17Q87 21 88 67L93 82L70 84L70 32Q51 46 31 40L27 83Z',
+ 'M20 58Q3 49 14 35Q1 19 22 20Q18 3 36 12Q44 -3 54 12Q68 0 73 17Q98 11 84 33Q96 42 78 57L73 32Q63 39 56 30Q40 43 27 31L26 60Z',
+ 'M19 75Q10 41 24 29Q44 0 72 24Q87 35 84 70L73 72L70 38Q56 19 32 39L30 74Z',
+ 'M22 59Q9 42 19 27L10 29Q17 12 40 16L34 8Q57 4 69 17L72 8Q94 27 77 54L71 48L69 31Q46 43 28 35L27 59Z',
+ 'M19 60Q4 31 26 17Q57 -3 76 20Q86 29 83 56L74 57L72 39H64L60 29L59 39H36L34 30L31 40H27L26 60Z'
+ ][i%6]
+ const beard=i%7===0?'<path d="M34 65Q45 57 50 64Q57 58 67 65Q57 69 50 65Q40 70 34 65Z" fill="#11110f"/>':''
+ const glasses=i%4===0?'<path d="M27 45H46V55Q36 64 27 55ZM54 45H73V55Q64 64 54 55ZM46 49H54" fill="none"/>':i%9===2?'<path d="M25 45H75Q73 68 56 55L51 47H48L44 55Q28 68 25 45" fill="#11110f"/>':''
+ const hat=i%8===1?'<path d="M16 36Q18 6 47 9Q77 7 82 34L98 38L16 42Z" fill="currentColor"/><path d="M20 33L82 31" stroke-width="4"/>':''
+ const cloth=i%4===1?'<path d="M6 109H94M2 121H98M2 133H98M1 145H99" stroke-width="5"/>':i%3===0?'<path d="M28 91L50 107L72 91M50 107V158M17 111V158M83 111V158" fill="none" stroke="currentColor"/>':'<path d="M36 93Q50 108 64 93" fill="none" stroke="currentColor"/>'
+ return `<svg viewBox="0 0 100 138" aria-hidden="true"><g stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="currentColor">
+ <path d="M-3 159Q-3 95 29 89L40 85H60L71 89Q103 95 103 159" stroke="currentColor" stroke-width="5" fill="${shirt}"/>
+ <path d="M-3 159Q-3 95 29 89L40 85H60L71 89Q103 95 103 159" fill="none"/>${cloth}
+ <path d="M40 70V88Q50 100 60 88V70Z"/><g transform="rotate(${i%5*4-8} 50 74)">
+ <path d="${hair}" fill="${ink}" stroke="currentColor" stroke-width="5"/>
+ <path d="M23 48C19 3 81 7 77 48C88 40 87 64 76 60Q72 ${86+i%5} 50 81Q28 82 24 60C13 64 11 40 23 48Z"/>
+ <path d="${hair}" fill="${ink}"/>${hat}
+ <path d="M33 42l7 -1M59 41l7 1M50 49l-3 9 5 1M43 68q8 ${i%3*3} 14 -1" fill="none"/>
+ <path d="M37 49v3m25 -3v3" stroke-width="3.7"/>${glasses}${beard}
+ </g></g></svg>`
+}
+let people=[],paused=reduce.matches,raf=0,last=0,chosen=null,x=null
+let oldWidth=0,oldHeight=0
+function build(){
+ const w=floor.clientWidth,h=floor.clientHeight
+ if(w===oldWidth&&h===oldHeight)return
+ oldWidth=w;oldHeight=h
+ people=[]
+ for(let layer=0;layer<3;layer++){
+  const size=Math.min(h*[.47,.62,.78][layer],w*[.19,.27,.387][layer],98+layer*51)
+  if(!size)continue
+  const count=Math.ceil((w+size)/(size*.96))
+  for(let n=0;n<count;n++){
+   const seed=n*17+layer*23,el=document.createElement('button')
+   el.className='person';el.innerHTML=portrait(seed)
+   el.setAttribute('aria-label','观众 '+String(seed+1).padStart(3,'0'))
+   el.style.width=size+'px'
+   if(layer<2)el.style.filter='blur('+(layer?0.65:1.4)+'px)'
+   const p={el,seed,size,speed:[12,-22,33][layer],x:(w+size)*(n+.31*layer)/count-size,
+    y:1.38*size-Math.min(h,w*1.01,435)*[.93,.765,.602][layer]+Math.sin(seed*7)*.09*size,drift:0}
+   el.onclick=()=>select(p)
+   el.onfocus=()=>{if(el.matches(':focus-visible'))select(p)}
+   el.tabIndex=n===Math.floor(count/2)&&layer===2?0:-1
+   el.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    const next=people[(people.indexOf(p)+(e.key==='ArrowLeft'?-1:1)+people.length)%people.length]
+    el.tabIndex=-1;next.el.tabIndex=0;next.el.focus({preventScroll:true});select(next)
+   }
+   people.push(p)
+  }
+ }
+ floor.replaceChildren(...people.map(p=>p.el))
+ if(chosen&&people.length){
+  const p=people.find(p=>p.seed===chosen.seed)||middle()
+  p.seed=chosen.seed;p.el.innerHTML=portrait(p.seed)
+  p.el.setAttribute('aria-label',chosen.el.getAttribute('aria-label'));select(p)
+ }
+ draw()
+}
+function middle(){
+ const front=people.filter(p=>p.speed===33)
+ return front.sort((a,b)=>Math.abs(a.x+a.size/2-floor.clientWidth/2)-Math.abs(b.x+b.size/2-floor.clientWidth/2))[0]
+}
+function select(p){
+ chosen?.el.classList.remove('chosen')
+ chosen=p;p.el.classList.add('chosen')
+ $('#seat').textContent='观众　№ '+String(p.seed+1).padStart(3,'0')
+ $('#quote').textContent=lines[p.seed%lines.length]
+ $('#pick').textContent='换一位观众　↗'
+ draw()
+}
+function draw(now=0){
+ cancelAnimationFrame(raf)
+ const dt=now&&last?Math.min(.05,(now-last)*.001):0,w=floor.clientWidth
+ last=now
+ for(const p of people){
+  if(p!==chosen){
+   p.x+=dt*p.speed
+   if(p.x>w)p.x-=w+p.size
+   if(p.x< -p.size)p.x+=w+p.size
+  }
+  const dx=p.x+p.size*.5-x
+  p.drift+=((x===null||paused?0:dx*Math.exp(-dx*dx/18000)*.36)-p.drift)*Math.min(1,dt*10)
+  const tx=p===chosen?Math.max(3,Math.min(p.x,w-p.size-3)):p.x+p.drift
+  const ty=p===chosen?Math.max(-floor.clientHeight+p.size*1.38,-p.size*.115):p.y+Math.sin(p.x/21+p.seed)*2
+  p.el.style.transform=`translate3d(${tx}px,${ty}px,0)`
+ }
+ if(!paused&&!document.hidden)raf=requestAnimationFrame(draw)
+}
+function playback(){
+ $('#pause').textContent=paused?'▶　人群走动':'Ⅱ　暂停人群'
+ draw()
+}
+$('#pause').onclick=()=>{paused=!paused;playback()}
+$('#pick').onclick=()=>{
+ const candidates=people.filter(p=>p.x>0&&p.x+p.size<floor.clientWidth&&p.seed%10!==chosen?.seed%10)
+ select(chosen&&candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:middle())
+}
+floor.onpointermove=e=>{x=e.clientX}
+floor.onpointerleave=()=>x=null
+document.addEventListener('visibilitychange',()=>draw())
+reduce.onchange=()=>{paused=reduce.matches;playback()}
+build();new ResizeObserver(build).observe(floor)
+playback()
+</script>
+</html>

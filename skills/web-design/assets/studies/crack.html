@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>失而复合 · 修复展</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#faf4e6;color:#291d1c}
+main{max-width:1650px;margin:auto;display:grid;grid-template-rows:auto 1fr auto;height:max(100svh,550px);padding:0 4vw}
+header,footer{padding:19px 0;gap:10px;font-size:14px}
+header b{font-size:18px;letter-spacing:.05em}
+.mono{font-size:12px}
+#pane{position:relative;isolation:isolate;cursor:crosshair;overflow:hidden;background:#e3ae42}
+#plate,.piece{width:100%;height:100%;position:absolute;inset:0;display:block}
+.piece{pointer-events:none;transition:transform .78s cubic-bezier(.18,.92,.18,1.16);transform:translateZ(0)}
+button{background:#28161c;color:white;padding:11px 22px;border-radius:30px;min-width:100px;font-size:15px}
+button:focus-visible{outline-color:black}
+footer div{display:flex;gap:16px;align-items:center}
+@media(max-width:630px){header,footer{font-size:13px}header b{font-size:15px}header .mono{font-size:10px}footer .mono{display:none}button{min-width:82px;padding-inline:15px}}
+</style>
+<main>
+<header class="row"><b>失而复合　修复展</b><small class="mono">GALLERY 03　⁄　CERAMICS</small></header>
+<div id="pane" role="img" aria-label="赭红底、黑釉与象牙白色的器物海报。敲击可以打碎，合拢可以修复。">
+<svg id="plate" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<rect x="-700" y="-550" width="2300" height="1700" fill="#dc4022"/>
+<circle cx="450" cy="284" r="244" fill="#ffdf94"/>
+<g fill="#321524">
+<path d="M391 127H509L503 135V196C504 228 621 235 620 329Q619 409 530 449H370Q281 410 280 329C279 235 396 228 397 196V135Z"/>
+<ellipse cx="450" cy="448" rx="80" ry="6"/><ellipse cx="450" cy="127" rx="59" ry="7"/>
+</g>
+<g fill="none" stroke="#eba85d"><ellipse cx="450" cy="127" rx="48" ry="3"/>
+<path d="M401 139H499M408 147H492M391 208Q449 220 509 208M341 244Q445 264 559 244M301 278Q451 302 599 278M319 413Q452 432 581 413M337 426Q452 441 563 426"/>
+</g>
+<path d="M432 128L440 172L428 204L448 229L443 243L480 269L467 302L484 351L457 378L463 412L455 452M470 307L527 280L561 283L586 266M456 379L402 343L358 350L333 328L280 325" stroke="#f7bd4a" stroke-width="3" fill="none"/>
+<g fill="#fff7df" text-anchor="middle"><text id="word" x="450" y="369" font-family="Georgia, serif" font-size="139" letter-spacing="-8" font-style="italic">Mend</text>
+<text x="450" y="398" font-size="12" letter-spacing="4">失 而 复 合</text></g>
+</svg></div>
+<footer class="row"><div><span class="mono">KINTSUGI　/　01</span><span id="hint" aria-live="polite">轻敲海报，让裂缝从指尖展开。</span></div><button>敲碎 ↗</button></footer>
+</main>
+<script>
+const pane=document.querySelector('#pane'),plate=document.querySelector('#plate'),toggle=document.querySelector('button')
+const low=matchMedia('(prefers-reduced-motion: reduce)')
+let apart=false,timer
+// Clip a convex cell by the perpendicular bisector of each pair of sites.
+function cell(site,sites,w,h){
+ let poly=[[0,0],[w,0],[w,h],[0,h]]
+ for(const q of sites){
+  if(site===q)continue
+  const [x,y]=site,dx=q[0]-x,dy=q[1]-y
+  const side=p=>dx*(p[0]-x-dx/2)+dy*(p[1]-y-dy/2)
+  const cut=[]
+  poly.forEach((p,i)=>{
+   const next=poly[(i+1)%poly.length],a=side(p),b=side(next)
+   if(a<=0)cut.push(p)
+   if((a<0)!==(b<0))cut.push(p.map((v,j)=>v+(next[j]-v)*a/(a-b)))
+  })
+  poly=cut
+ }
+ return poly.map(([a,b])=>a/w*100+'% '+b/h*100+'%').join(',')
+}
+function clear(){pane.querySelectorAll('.piece').forEach(el=>el.remove());plate.style.visibility=''}
+function setState(state){
+ apart=state
+ document.querySelector('#hint').textContent=apart?'碎片保留了原来的字和釉色。':'轻敲海报，让裂缝从指尖展开。'
+ toggle.textContent=apart?'合拢 ↙':'敲碎 ↗'
+}
+function split(x,y){
+ clearTimeout(timer)
+ if(apart){
+  setState(false)
+  pane.querySelectorAll('.piece').forEach(el=>el.style.transform='')
+  timer=setTimeout(clear,low.matches?0:810)
+  return
+ }
+ clear()
+ const w=pane.clientWidth,h=pane.clientHeight,r=Math.min(w,h)
+ const sites=[[x,y]]
+ for(let i=1;i<=27;i++){
+  const theta=i*2.4,d=.027*i
+  sites.push([x+w*d*Math.cos(theta),y+h*d*Math.sin(theta)])
+ }
+ const moves=[]
+ for(const p of sites){
+  const shape=cell(p,sites,w,h)
+  if(!shape)continue
+  const piece=plate.cloneNode(true)
+  piece.removeAttribute('id');piece.querySelector('text').removeAttribute('id')
+  piece.classList.add('piece');piece.setAttribute('aria-hidden','true')
+  piece.style.clipPath='polygon('+shape+')'
+  piece.style.transformOrigin=p[0]+'px '+p[1]+'px'
+  const a=Math.atan2(p[1]-y,p[0]-x),d=r*(.042+.037*Math.sin(moves.length*3.8)**2)
+  moves.push([piece,`translate(${d*Math.cos(a)}px,${d*Math.sin(a)}px) rotate(${Math.sin(a*3)*10}deg)`])
+  pane.appendChild(piece)
+ }
+ plate.style.visibility='hidden'
+ pane.getBoundingClientRect()
+ for(const [el,target] of moves)el.style.transform=target
+ setState(true)
+}
+pane.onclick=e=>{const r=pane.getBoundingClientRect();split(e.clientX-r.x,e.clientY-r.y)}
+toggle.onclick=()=>split(pane.clientWidth*.5,pane.clientHeight*.55)
+new ResizeObserver(()=>{
+ clear();setState(false)
+ const w=pane.clientWidth,h=pane.clientHeight
+ const size=Math.max(560,h/w*462)
+ plate.setAttribute('viewBox',`0 ${280-size/2} 900 ${size}`)
+}).observe(pane)
+</script>
+</html>

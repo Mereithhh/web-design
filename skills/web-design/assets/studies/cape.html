@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巡灯手记 · 南岬</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f4e9c9;color:#1e3343}
+main{height:325svh}
+article{position:sticky;top:0;height:100svh;min-height:500px;isolation:isolate;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer{position:absolute;width:89%;left:5.5%;font-size:14px}
+header{top:4%;border-bottom:1px solid #102b3b4a;padding-bottom:14px}
+header b{font:italic bold 23px Georgia}
+.mono{font-size:12px;letter-spacing:.07em}
+section{position:absolute;top:17%;left:5.5%;text-shadow:0 1px 9px #ffefd488}
+h1{font-weight:650;font-size:clamp(50px,7vw,104px);letter-spacing:-.07em;line-height:1.16;margin:11px 0 16px}
+section p{font-size:clamp(15px,1.55vw,19px);max-width:17em;line-height:1.7}
+footer{bottom:4%;color:#fff7de}
+nav{display:flex;gap:15px}
+button{font-size:15px;color:#c5d6cc;padding:11px 4px;border-bottom:2px solid transparent}
+button[aria-pressed=true]{color:#fff9df;border-color:#fbcc76;font-weight:650}
+@media(max-width:620px){section{top:14%}section p{font-size:14px;max-width:16em}h1{margin:6px 0 11px}footer{flex-direction:column-reverse;align-items:start!important;gap:9px!important}footer .mono{font-size:11px}}
+@media(max-height:610px){section{top:15%}h1{font-size:40px;margin:4px 0}section p{font-size:14px}footer{bottom:1%}}
+</style>
+<main><article>
+<svg id="scene" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop id="zenith" stop-color="#9ecacc"/><stop offset=".48" stop-color="#ffe6bd"/><stop offset="1" stop-color="#f29567"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#7daaa7"/><stop offset="1" stop-color="#133847"/></linearGradient>
+<pattern id="waves" patternUnits="userSpaceOnUse" width="159" height="27"><path d="M2 3h47m4 9h59m15 9h29m-135 1h18" fill="none" stroke="#ffe9b3" stroke-opacity=".44" stroke-width="1.1"/></pattern>
+<g id="hut"><path fill="#fff4d3" d="M0 0V-58L36-97L72-58V0Z"/><path fill="#bb4734" d="M-7-54L36-103H112L156-54H70L36-87L3-54Z"/><path d="M72-54H149V0H72Z" fill="#d69b6b"/><path fill="#233f4a" d="M26 0V-39H45V0M92-38H106V-19H92ZM119-38H133V-19H119Z"/></g>
+<g id="pine"><path d="M-13 0L0-72L13 0Z" fill="#133a40"/></g>
+<g id="tower">
+<path d="M-51 0L-24-230H24L51 0Z" fill="#fff6d8"/><path d="M6 0L10-230H24L51 0Z" fill="#e7b17b"/>
+<path d="M-38-104L-32-156H32L38-104Z" fill="#c74b2b"/><path fill="#112e40" d="M-13 0V-42H12V0ZM-6-81V-99H4V-81ZM-3-185V-203H5V-185ZM-36-223V-233H36V-223ZM-22-234V-276H22V-234ZM-32-275L0-300L32-275Z"/>
+<path d="M0-293V-320M-34-226V-247H34V-226" fill="none" stroke="#112e40" stroke-width="3"/><rect x="-16" y="-270" width="32" height="25" fill="#ffca60"/>
+</g>
+<g id="gull"><path d="M-16-4Q-5-5 0 3Q4-5 18-6" fill="none" stroke="#254052" stroke-width="2"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H2100V800H0Z"/>
+<circle id="sun" fill="#fff5c4" r="75"/>
+<g id="far"><path fill="#a1abab" d="M-200 465L0 400L192 438L471 384L570 414L901 344L1220 407L1477 357L1654 406L1870 388L2452 433V546H-200Z"/>
+<path fill="#58838b" d="M-200 500L24 451L180 411L520 471L854 398L1198 442L1325 406L1610 423L1792 469L2004 410L2450 454V540H-200Z"/></g>
+<path fill="url(#sea)" d="M0 474H2100V800H0Z"/>
+<path fill="url(#waves)" d="M0 474H2100V790H0Z"/>
+<g id="route">
+<g transform="translate(0 561)">
+<path d="M-220 15H212L170 65H-150Z" fill="#1b4650"/>
+<path d="M-149 28V-180L-139-180V28ZM-7 40V-153H-1V40" fill="#263b47"/>
+<path fill="#fff6da" d="M-156-168V6H-220ZM-133-157L-32 5H-133ZM8-144V11H122Z"/>
+<path fill="#d94e30" d="M-7-146L-110 4H-7Z"/>
+<path stroke="#f69a62" stroke-width="5" d="M-206 32H193"/>
+<use href="#gull" x="-27" y="-252"/><use href="#gull" x="25" y="-280"/>
+</g>
+<g transform="translate(1090 545)">
+<path d="M-420 48L-291-6L-112-36L51-11L200-71L430 45Z" fill="#38635f"/>
+<g id="trees"/><use href="#hut" x="-178" y="10"/><use href="#hut" x="-21" y="-21"/><use href="#hut" x="122" y="12"/>
+<path d="M-239 26H275M-195 26V68M56 26V68M178 26V68" fill="none" stroke="#12323e" stroke-width="8"/>
+</g>
+<g transform="translate(2220 537)">
+<path fill="#22505a" d="M-341 110L-233 67L-138 6L-36-17L107-15L222 56L333 109Z"/>
+<use href="#tower"/><use href="#hut" x="70" y="22"/>
+<path id="beam" d="M0-258L-530-207V-307Z" fill="#fffac3"/>
+<path fill="#183d48" d="M-75 0H84L142 78L-88 50Z"/>
+</g>
+</g>
+<g id="front"><path fill="#1f494d" d="M-100 677L191 650L342 718L776 633L990 701L1322 653L1578 706L1942 638L2312 704L2900 630L3560 699L4450 650V820H-100Z"/>
+<path fill="#102f39" d="M-100 724L321 675L667 736L971 659L1374 733L1655 686L2043 717L2312 675L2766 725L3195 687L3740 722L4420 671V820H-100Z"/></g></svg>
+<header class="row"><b>South Cape</b><span class="mono">南岬　/　巡灯手记</span></header>
+<section aria-live="polite"><div class="mono" id="mark"></div><h1></h1><p></p></section>
+<footer class="row"><nav><button>01　离岸</button><button>02　渔村</button><button>03　灯塔</button></nav><span class="mono">向下滚动　↓　或点章节</span></footer>
+</article></main>
+<script>
+const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('button')],low=matchMedia('(prefers-reduced-motion: reduce)')
+const chapters=[['05:10','离岸','潮水转向。趁第一班渡船还没来，先把帆升起来。'],['12:40','靠近渔村','红屋顶露出来了。船在栈桥停一刻钟，接上换班的守灯人。'],['18:30','灯亮了','海面暗下来。南岬的第一束光越过礁石，照向来时的航道。']]
+$('#trees').innerHTML=Array.from({length:25},(_,i)=>`<use href="#pine" x="${i*21-247}" y="${-12-46*Math.sin(i*.42)**2}"/>`).join('')
+let last=-1
+function move(){
+ const ratio=innerWidth/$('article').clientHeight,w=Math.min(2100,800*ratio)
+ const progress=2*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)
+ const p=Math.min(2,Math.max(0,progress)),i=Math.round(p),t=low.matches?i:p
+ const x=t*1090+Math.max(0,t-1)*40
+ $('#scene').setAttribute('viewBox',`0 0 ${w} 800`)
+ const size=Math.min(1.38,w/620)*(1+.14*Math.sin(t*Math.PI))
+ const shift=(w<680?.6:.712)*w-x*size
+ $('#route').setAttribute('transform',`translate(${shift} ${552*(1-size)}) scale(${size})`)
+ $('#far').setAttribute('transform',`translate(${-t*123} 0)`)
+ $('#front').setAttribute('transform',`translate(${-t*1020} 0)`)
+ $('#sun').setAttribute('cx',w*(.77-t*.14))
+ $('#sun').setAttribute('cy',335-160*Math.sin(t*1.8))
+ $('#sun').setAttribute('r',Math.min(76,w*.124))
+ $('#beam').style.opacity=Math.max(0,t-1.3)
+ $('#zenith').setAttribute('stop-color',`rgb(${166+39*t},${203-19*t},${209-30*t})`)
+ if(i!==last){
+  last=i;const [time,title,text]=chapters[i]
+  $('#mark').textContent=`0${i+1}　/　03　　 ${time}`;$('h1').textContent=title;$('section p').textContent=text
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ }
+}
+buttons.forEach((b,i)=>b.onclick=()=>window.scrollTo({top:i*(document.documentElement.scrollHeight-innerHeight)/2,behavior:low.matches?'instant':'smooth'}))
+window.onscroll=window.onresize=low.onchange=move
+move()
+</script>
+</html>

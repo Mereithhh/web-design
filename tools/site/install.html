@@ -1,0 +1,26 @@
+<dialog id="install" aria-labelledby="install-title">
+  <form method="dialog" class="row">
+    <h2 id="install-title">安装 Web Design</h2>
+    <button aria-label="关闭安装说明" class="dismiss">×</button>
+  </form>
+  <p>在项目目录运行，按提示选择 Codex、Claude Code、Cursor 等工具。需要 Node.js 和 npx。</p>
+  <div class="source">
+    <label for="source">安装来源</label>
+    <select id="source">
+      <option value="Mereithhh/web-design">GitHub</option>
+      <option value="https://web-design.mereith.dev">mereith.dev</option>
+    </select>
+  </div>
+  <div class="copy-row">
+    <code id="command">npx skills add Mereithhh/web-design -p</code>
+    <button id="copy" type="button">复制命令</button>
+  </div>
+  <span id="status" role="status"></span>
+  <h3>试一句</h3>
+  <blockquote>用 web-design 做一个周末电影节的选场页。参考「寄野」的票根，换场时同步更新片名、时间和地点。</blockquote>
+  <div class="downloads">
+    <a href="/web-design.zip" download>技能包 ZIP ↓</a>
+    <a href="/gallery.html" download>离线样本 HTML ↓</a>
+  </div>
+</dialog>
+<script src="install.js"></script>

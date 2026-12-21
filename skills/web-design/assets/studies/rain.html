@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨隙 · 通勤预报 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#b7ceea;color:#152e53}
+
+main{min-height:100svh;padding:4vh 6vw;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 80% 62%,#f9d38e 0%,#f9ddb789 22%,transparent 52%),linear-gradient(#7196c3,#b3cbde 55%,#f5c9ba);transition:background .3s}
+
+main.rainy{background:linear-gradient(#8ca1bd,#b5c3d7 65%,#dddce3)}
+
+header{font-size:14px}
+header b{font-weight:700;letter-spacing:.08em;font-size:22px}
+
+nav{display:flex;gap:6px}
+
+button{font-size:15px;border:1px solid #152e5366;padding:11px 19px;border-radius:26px}
+
+button[aria-pressed=true]{background:#142e54;color:white}
+
+article{margin:6vh 0;display:grid;grid-template-columns:2fr 1fr;align-items:end}
+
+small{font-size:13px;letter-spacing:.13em}
+
+h1{font-weight:400;line-height:1;letter-spacing:-.075em;font-size:clamp(74px,13vw,196px);margin:12px 0}
+
+.rainy h1{font-size:clamp(50px,8vw,104px);letter-spacing:-.04em}
+
+p{font-size:18px;line-height:1.8;max-width:32ch}
+h2{font-weight:550;font-size:26px;margin-bottom:10px}
+
+#graph{height:clamp(130px,26vh,275px);display:flex;gap:3px;align-items:end;position:relative;border-bottom:1px solid;margin:13px 0 8px}
+
+i{background:#345586;flex:1;border-radius:10px 10px 0 0}
+
+#gap{position:absolute;bottom:0;background:#fff8cc8c;display:grid;place-items:center;height:75%;border-inline:1px dashed #714918;left:30%;width:40%;font:14px Menlo,monospace}
+
+.times{font-size:13px}
+
+@media(max-width:690px){header{flex-direction:column;align-items:start!important;gap:20px!important}
+button{padding:10px 15px}
+article{display:block}
+#graph{gap:1px}
+h1{font-size:25vw}
+h2{font-size:21px;margin-top:17px}
+p{font-size:15px}
+#gap{font-size:11px}
+.times{font-size:11px}
+small{font-size:12px}
+}
+
+</style>
+<main>
+<header class="row"><b>☂　雨隙</b><nav aria-label="路线"><button aria-pressed="true">沿江骑行</button><button aria-pressed="false">穿城步行</button></nav></header>
+<article aria-live="polite"><div><small>建议出发　/　今日傍晚</small><h1>17:36</h1></div><div><h2>停雨 48 分钟</h2><p>骑车需要 24 分钟。最晚 18:00 动身，能赶在下一场雨前到家。</p></div></article>
+<section><div class="row"><small>未来两小时降雨</small><small>模拟数据</small></div><div id="graph"><span id="gap">36′ — 84′</span></div>
+<div class="mono row times"><span>17:00</span><span>17:30</span><span>18:00</span><span>18:30</span><span>19:00</span></div></section>
+</main>
+<script>
+const main=document.querySelector('main'), buttons=document.querySelectorAll('button')
+const gap=document.querySelector('#gap')
+gap.textContent='17:36–18:24'
+const bars=Array.from({length:120},()=>gap.parentElement.appendChild(document.createElement('i')))
+function choose(i){
+ main.classList.toggle('rainy',i===1)
+ buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+ document.querySelector('h1').textContent=i?'等雨停':'17:36'
+ document.querySelector('h2').textContent=i?'两小时内都有雨':'停雨 48 分钟'
+ document.querySelector('p').textContent=i?'步行需要 35 分钟。19:00 前没有足够的停雨时间，出门记得带伞。':'骑车需要 24 分钟。最晚 18:00 动身，能赶在下一场雨前到家。'
+ gap.hidden=!!i
+ bars.forEach((bar,n)=>{
+  const a=14+Math.abs(Math.sin(n*.78))*12+54*Math.pow(Math.sin(n*.065+i),2)+9*Math.cos(n*.23)
+  bar.style.height=(!i&&n>=36&&n<84?0:a)+'%'
+ })
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));choose(0)
+</script>
+</html>

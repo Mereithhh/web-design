@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字号实验 · 字面 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f64228;color:#1b1513}
+
+main{max-width:1480px;margin:auto;padding:0 5vw}
+
+header{padding:26px 0 15px;border-bottom:3px solid;font-weight:650}
+header strong{font-size:24px;letter-spacing:-1px}
+header span{font-size:15px}
+
+#specimen{font-size:clamp(82px,19vw,304px);letter-spacing:-.075em;font-weight:800;line-height:1.14;white-space:nowrap;padding:.1em 0 .15em;overflow-wrap:anywhere}
+
+#specimen.serif{font-weight:400;font-style:italic}
+
+section{display:grid;grid-template-columns:31% 1fr;gap:4vw;border-top:2px solid;padding:26px 0}
+
+h1{font-size:21px;letter-spacing:-.04em}
+nav{display:flex;gap:6px;margin-top:20px}
+
+button{border:1px solid;padding:10px 19px;font-size:15px}
+button[aria-pressed=true]{color:#f64228;background:#1b1513;border-color:#1b1513}
+
+p{font-size:clamp(17px,1.88vw,26px);max-width:29em;line-height:1.65;min-height:8em}
+
+footer{border-top:1px solid;padding:17px 0 32px}
+
+input{width:100%;min-height:35px}
+label{display:flex;gap:24px;align-items:center;min-width:0;white-space:nowrap;font-weight:550}
+
+@media(max-width:670px){section{grid-template-columns:1fr}
+header strong{font-size:18px}
+header span{font-size:12px}
+#specimen{font-size:19vw;padding:.6em 0}
+h1{font-size:17px}
+nav{margin-top:12px}
+p{min-height:8.5em}
+label{font-size:14px;gap:10px}
+}
+
+</style>
+<main>
+<header class="row"><strong>字面　Type Room</strong><span>练习 03　/　行间</span></header>
+<div id="specimen">Aa永 09</div>
+<section><div><h1>同一段话，两种节奏。</h1>
+<nav aria-label="中文字体"><button aria-pressed="true">黑体</button><button aria-pressed="false">宋体</button></nav></div>
+<p>我把昨天的报纸叠了两次，垫在桌脚下面。报头的一个「永」字刚好露出来。每天清晨七点半，阳光从百叶窗落下，给它接上一横。</p></section>
+<footer><label>正文行距<input type="range" min="130" max="210" step="5" value="165"><output class="mono">1.65</output></label></footer></main>
+<script>
+const faces=document.querySelectorAll('button')
+faces.forEach((b,i)=>b.onclick=()=>{
+ faces.forEach(el=>el.setAttribute('aria-pressed',b===el))
+ document.querySelectorAll('#specimen,p').forEach(el=>el.classList.toggle('serif',!!i))
+})
+const slider=document.querySelector('input')
+slider.oninput=()=>{document.querySelector('output').value=(slider.value/100).toFixed(2);document.querySelector('p').style.lineHeight=slider.value/100}
+</script>
+</html>

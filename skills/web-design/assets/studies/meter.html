@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十二拍 · 每日步行肖像</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f6f8fa;color:#1d242a}
+main{width:min(92%,1300px);margin:auto;min-height:100svh;display:grid;grid-template-columns:1fr minmax(260px,31%);align-items:center;gap:5%;padding:4vh 0}
+section{grid-column:2;grid-row:1}
+h1{font-size:32px;font-weight:600;letter-spacing:-.05em;line-height:1.18;margin:10px 0 23px}
+p{color:#5c6970;font-size:14px}
+nav{display:inline-flex;border-radius:12px;background:#e0e6ed;padding:4px}
+button{padding:9px 17px;border-radius:9px;font-size:14px}
+button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #36476822;font-weight:600}
+figure{position:relative;display:grid;place-items:center}
+svg{width:100%;max-height:86svh;grid-area:1/1}
+#total{position:relative;grid-area:1/1;text-align:center;font-size:14px;color:#5b6976}
+output{display:block;font:500 clamp(29px,5.2vw,80px)/1.25 Arial;letter-spacing:-.065em;color:#1b252d}
+#row{display:flex;justify-content:space-between;margin-top:46px;align-items:center}
+b{font-size:22px;font-weight:500}
+input{margin:20px 0 12px;width:100%;accent-color:#3450cf}
+small{font-size:12px}
+@media(max-width:760px){main{display:flex;flex-direction:column;justify-content:center;gap:18px;align-items:stretch;margin:auto;width:min(91%,490px)}section{display:contents}h1{font-size:25px;margin:0}figure{order:1}article{order:2;margin:0 4%}#row{margin:0}nav{align-self:start}output{font-size:9vw}#total{font-size:12px}}
+</style>
+<main>
+<section><p>十二拍　/　步行日记</p><h1>一天的脚步</h1>
+<nav><button>周一</button><button>周二</button><button>周三</button></nav>
+<article>
+<div id="row"><small class="mono"></small><b></b></div>
+<input type="range" min="0" max="11" value="4" step="1" aria-label="查看两小时内步数">
+<p>从午夜顺时针读，每段两小时。每个圆点约 50 步，拖动可看准确步数。</p>
+</article></section>
+<figure><svg viewBox="-300 -300 600 600" role="img" aria-label="一天里每两小时的步数分布"></svg><div id="total">全天步数<output></output></div></figure>
+</main>
+<script>
+const $=s=>document.querySelector(s),days=[[18,0,75,1640,713,146,1572,270,702,2134,832,163],[0,0,256,805,1076,48,347,682,439,1956,1285,55],[47,0,0,1762,335,152,1038,1055,1639,574,307,15]]
+let day=0
+const palette=['#5663dd','#7583d5','#6189cc','#57afac','#4cb88c','#9dc747','#f7bb34','#fe8f4d','#f47454','#ef6798','#af77cd','#866bd5']
+function render(){
+ const values=days[day],index=+$('input').value
+ const time=n=>String(n*2).padStart(2,'0')+':00'
+ $('output').textContent=values.reduce((a,b)=>a+b).toLocaleString('en-US')
+ $('small').textContent=time(index)+' – '+time(index+1)
+ $('b').textContent=values[index]+' 步'
+ $('input').setAttribute('aria-valuetext',$('small').textContent+' '+$('b').textContent)
+ $('svg').innerHTML=values.map((steps,i)=>{
+  const dots=Math.round(steps/50),chosen=i===index
+  const marks=Array.from({length:45},(_,j)=>{
+   const r=129+Math.floor(j/5)*16,theta=(j%5+.5)*Math.PI/30
+   return `<circle cx="${r*Math.sin(theta)}" cy="${-r*Math.cos(theta)}" r="${j<dots?6.3:1.65}" fill="${j<dots?palette[i]:'#c3ccdc'}"/>`
+  }).join('')
+  const edge=chosen?'<path d="M8 -268A268 268 0 0 1 127 -236" fill="none" stroke="#25334b" stroke-width="4"/>':''
+  return `<g transform="rotate(${i*30})">${marks}${edge}<text transform="translate(0 -283) rotate(${-30*i})" font-size="13" fill="#445062" text-anchor="middle">${String(i*2).padStart(2,'0')}</text></g>`
+ }).join('')
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===day))
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{day=i;render()})
+$('input').oninput=render;render()
+</script>
+</html>

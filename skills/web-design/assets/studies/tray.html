@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两味 · 转盘食堂</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#ffdb30;color:#311749}
+main{min-height:max(100svh,560px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:23px;padding:22px 0}
+h1{font-size:clamp(42px,6vw,94px);line-height:1.1;letter-spacing:-.06em;font-weight:950;transform:rotate(-3deg)}
+header{text-align:center}
+small{font:bold 12px Menlo,monospace;letter-spacing:.13em}
+section{position:relative;width:min(90%,93vh,980px);display:flex;gap:6%;justify-content:center;align-items:center}
+.disc{position:relative;width:47%;aspect-ratio:1;flex-shrink:0;border-radius:50%;border:4px solid;background:#fff4e9;box-shadow:0 7px currentColor;overflow:hidden}
+.disc span{position:absolute;inset:0;border-radius:50%;transition:transform .87s cubic-bezier(.2,.7,.17,1);background:conic-gradient(from -30deg,#ff6b50 60deg,#ffefc2 60deg 120deg,#f7a7ca 120deg 180deg,#bcb1ff 180deg 240deg,#91ddcc 240deg 300deg,#fff7da 300deg 360deg)}
+.disc b{position:absolute;left:25%;top:8%;width:50%;height:12%;transform-origin:50% 350%;font-size:clamp(14px,2.3vw,31px);line-height:1.3}
+.disc i{position:absolute;inset:25%;background:#361850;color:#ffefca;display:grid;place-items:center;border-radius:50%;font:italic bold clamp(29px,5vw,70px) Georgia}
+.disc:after{content:"";position:absolute;left:46%;width:8%;height:8%;top:-1px;clip-path:polygon(0 0,100% 0,50% 100%);background:#291243}
+#spin{background:#30134d;color:#fff5ca;padding:14px 28px;border-radius:36px;font-size:18px;font-weight:700}
+#spin:focus-visible{outline-color:#30134d}
+output{font-weight:bold;font-size:clamp(21px,3vw,40px);margin-top:10px}
+p{font-size:14px}
+@media(max-width:610px){main{gap:30px}section{width:95%;gap:4%}.disc{border-width:2px}.disc b{font-size:clamp(11px,3.3vw,18px)}p{font-size:13px}h1{font-size:13vw}}
+</style>
+<main><header><small>LUCKY LUNCH　/　两味</small><h1>今天吃什么？</h1></header>
+<section><button class="disc" aria-label="换主食"><span></span><i>主食</i></button><button class="disc" aria-label="换配菜"><span></span><i>配菜</i></button></section>
+<output aria-live="polite"></output><button id="spin">两个一起转　↻</button><p>想留住其中一味，点另一个转盘就好。</p></main>
+<script>
+const food=[['葱油面','米饭','卷饼','荞麦面','糯米饭','烤馍'],['烤茄子','煎蛋','炖牛肉','凉拌藕','番茄','烤蘑菇']]
+const discs=[...document.querySelectorAll('.disc')],turns=[0,0]
+function draw(){
+ discs.forEach((b,i)=>b.querySelector('span').style.transform='rotate('+(-60*turns[i])+'deg)')
+ document.querySelector('output').textContent=turns.map((t,i)=>food[i][t%6]).join('　＋　')
+}
+function spin(i){turns[i]+=7+Math.floor(Math.random()*5)}
+discs.forEach((el,i)=>{
+ el.querySelector('span').innerHTML=food[i].map((v,j)=>`<b style="transform:rotate(${60*j}deg)">${v}</b>`).join('')
+ el.onclick=()=>{spin(i);draw()}
+})
+document.querySelector('#spin').onclick=()=>{spin(0);spin(1);draw()}
+draw()
+</script>
+</html>

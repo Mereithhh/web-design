@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对账单 · 余额隐私 · 离线示例</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#1e263b;color:#fffaf0}
+
+main{width:min(90%,880px);margin:0 auto;padding:4vh 0}
+
+header{padding-bottom:21px;border-bottom:1px solid #7b8396}
+
+header b{font-size:22px;font-weight:500;letter-spacing:.12em}
+
+small{color:#c1c6d3;font-size:13px;letter-spacing:.08em}
+
+button{border:1px solid #a4acbc;border-radius:30px;min-width:112px;padding:11px 17px;color:#ede6c3;font-size:14px}
+
+button:hover{background:#364059}
+
+section{padding:5vh 0 3vh}
+
+h1{font-weight:400;font-size:17px;color:#ddd5a7}
+
+.sum{font-size:clamp(38px,8vw,106px);letter-spacing:-.045em;line-height:1.22;font-variant-numeric:lining-nums tabular-nums;margin:15px 0 28px;overflow-wrap:anywhere}
+
+.plot{display:flex;gap:4px;height:42px;margin:24px 0}
+
+.plot div{background:var(--c);flex:var(--w);border-radius:2px}
+
+ul{list-style:none}
+li{border-bottom:1px solid #4a5265;padding:18px 0}
+
+i{display:inline-block;background:var(--c);width:10px;height:10px;margin-right:12px;border-radius:50%}
+
+.mono{font-size:17px}
+
+footer{padding:25px 0;font-size:12px;color:#c1c6d3}
+
+.masked .plot{background:repeating-linear-gradient(135deg,#596176 0 1px,transparent 1px 6px)}
+
+.masked .plot div{display:none}
+
+@media(max-width:500px){.mono{font-size:14px}
+button{font-size:12px;min-width:auto}
+header b{font-size:18px}
+section{padding-top:45px}
+.plot{height:30px}
+li{font-size:14px}
+}
+
+</style>
+<main><header class="row"><b class="serif">青穗账本</b><small>十月对账单</small></header>
+<section aria-live="polite"><div class="row"><h1>可用余额　/　CNY</h1><button aria-pressed="false">隐藏金额</button></div>
+<div class="serif sum"></div><div class="plot" aria-hidden="true"></div>
+<ul></ul></section>
+<footer>演示账目　·　遮挡仅用于防止旁人看到屏幕，原始数据仍在本地。</footer></main>
+<script>
+const entries=[['日常开销',429625,'#c6d3ff'],['旅行储备',810000,'#e5d099'],['进修计划',325300,'#96c1b6']]
+const btn=document.querySelector('button')
+function render(mask){
+ function amount(v){return mask?'••••••':'¥ '+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2})}
+ document.querySelector('main').classList.toggle('masked',mask)
+ btn.textContent=mask?'显示金额':'隐藏金额'
+ btn.setAttribute('aria-pressed',mask)
+ document.querySelector('.sum').textContent=amount(entries.reduce((s,a)=>s+a[1],0))
+ const plot=document.querySelector('.plot'),list=document.querySelector('ul')
+ plot.replaceChildren();list.replaceChildren()
+ for(const [label,v,color] of entries){
+  const bar=document.createElement('div'),row=document.createElement('li')
+  bar.style.cssText='--c:'+color+';--w:'+v
+  row.className='row'
+  row.innerHTML='<span><i style="--c:'+color+'"></i>'+label+'</span><span class="mono">'+amount(v)+'</span>'
+  plot.append(bar);list.append(row)
+ }
+}
+btn.onclick=()=>render(btn.getAttribute('aria-pressed')==='false')
+render(false)
+</script>
+</html>

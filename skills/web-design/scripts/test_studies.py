@@ -1,0 +1,43 @@
+"""Offline checks for the same catalog used in a fresh checkout."""
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import unittest
+
+import studies
+
+
+class StudyGalleryTests(unittest.TestCase):
+    def test_single_file_contains_every_page_and_both_previews(self):
+        html, _, _ = studies.build()
+        encoded = html.split('id="study-assets">', 1)[1].split("</script>", 1)[0]
+        payload = json.loads(encoded)
+        ids = {p.stem for p in studies.ROOT.glob("*.html") if p.name != "index.html"}
+        self.assertEqual(set(payload["pages"]), ids)
+        self.assertEqual(set(payload["images"]),
+                         {i + suffix for i in ids for suffix in (".webp", "-phone.webp")})
+        for doc in [html, *payload["pages"].values()]:
+            self.assertNotIn('href="base.css"', doc)
+            self.assertNotRegex(doc, r'<script\b[^>]*\bsrc=')
+            self.assertNotRegex(doc, r"""(?:src=|url\()\s*["']?img/""")
+
+    def test_bad_reference_and_missing_preview_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "studies"
+            shutil.copytree(studies.ROOT, root)
+            catalog = root / "catalog.js"
+            source = catalog.read_text(encoding="utf-8")
+            catalog.write_text(re.sub(r"(const picks\s*=\s*\[)", r'\1"missing",', source),
+                               encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing"):
+                studies.build(root)
+            catalog.write_text(source, encoding="utf-8")
+            next((root / "preview").glob("*-phone.webp")).unlink()
+            with self.assertRaises(FileNotFoundError):
+                studies.build(root)
+
+
+if __name__ == "__main__":
+    unittest.main()

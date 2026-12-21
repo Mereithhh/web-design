@@ -1,0 +1,188 @@
+/* ============================================================================
+   Dark-Dashboard · design tokens + base + 通用组件
+   可按需摘取变量或组件，详见 taste-dark-dashboard.md。
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── 中性阶：OKLCH hue≈250 / chroma .012 的冷石墨。不是纯黑，也不是暖灰。
+        深色下的层级靠亮度递进，不靠阴影 —— 禁止用 glow 表达 elevation。 */
+  --void:      #060a0d;   /* html 底 */
+  --recessed:  #060a0d;   /* 凹陷层：输入 / 代码块 / tooltip / 空态，比卡片更暗 */
+  --plane:     #090e12;   /* 页面底 */
+  --surface:   #11151a;   /* 卡片 */
+  --surface-2: #181c21;   /* hover / 浮起 */
+
+  /* ── 边框一律白色 alpha 发丝边，不用实色灰 —— 实色灰在任何底色上都显脏 */
+  --line:      #ffffff0d;  /*  5% 行分隔 */
+  --hairline:  #ffffff14;  /*  8% 卡片主边框 */
+  --line-2:    #ffffff1f;  /* 12% 强分隔 / 按钮边 */
+  --axis:      #ffffff1f;
+  --grid:      #ffffff08;  /*  3% 页面坐标纸 */
+
+  /* ── 图表网格用 Grafana 生产真值：偏冷的白，明暗两侧同 alpha */
+  --chart-grid: rgba(240,250,255,.09);
+  --crosshair:  rgba(240,250,255,.30);   /* 比网格亮 3 倍，1px 实线，不加 dash */
+
+  /* ── 文字三级。主文字不用纯白：纯白在深底上起光晕 */
+  --ink:   #e9ebee;
+  --ink-2: #a2a5a7;
+  --ink-3: #787a7d;
+
+  /* ── 唯一强调色 */
+  --accent:     #6aa7f4;
+  --accent-dim: #1d4a7d;
+  --live:       #73bf69;
+
+  /* ── 分类色：已在 surface #090e12 上跑过对比度校验，8 槽全 PASS。
+        8 = 槽位上限，第 9 名起降级为 --ink-3；换底色必须重跑校验。 */
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+
+  /* ── 状态色用 Grafana 深色档：深色下不是降饱和，而是把明度提到 60%+
+        （#f2495c = hsl(354,86%,62%)，饱和度比它的浅色版还高） */
+  --good:#73bf69; --warn:#ff9830; --serious:#ff9830; --critical:#f2495c;
+
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  --mono: ui-monospace, "Geist Mono", "Berkeley Mono", "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --ease: cubic-bezier(.32,.72,0,1);   /* Linear 的主导缓动，唯一时长 .16s */
+  --r: 2px;                            /* 全站唯一圆角 */
+}
+
+/* 广色域渐进增强：老浏览器吃 hex，P3 屏上中性色更纯（Vercel/Radix 同款做法） */
+@supports (color: lab(0% 0 0)) {
+  :root { --plane: lab(4.6% 0 -1); --surface: lab(7.6% 0 -1.2); --surface-2: lab(10.4% 0 -1.2); }
+}
+
+/* ── base ─────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html { background: var(--void); }
+body {
+  margin:0; color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background-color:var(--plane);
+  /* 32px 坐标纸：好的网格几乎是潜意识级的 */
+  background-image:
+    linear-gradient(to right,  var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size:32px 32px; background-position:-1px -1px;
+}
+.wrap { max-width:1460px; margin:0 auto; padding:22px 20px 70px; }
+
+/* 任何会上下对齐比较的数字都必须带 tabular-nums slashed-zero */
+.mono { font-family:var(--mono); font-variant-numeric:tabular-nums slashed-zero; }
+.lbl  { font-family:var(--mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+        color:var(--ink-3); font-weight:500; }
+.dim  { color:var(--ink-3); }
+
+/* ── 页头 ─────────────────────────────────────────────────────────────── */
+.head { display:flex; align-items:baseline; gap:12px; margin-bottom:4px; }
+.head h1 { font-family:var(--mono); font-size:15px; font-weight:600; margin:0; letter-spacing:.01em; }
+.head .meta { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--ink-3); }
+.lede { color:var(--ink-2); font-size:12.5px; max-width:78ch; margin:0 0 18px; }
+
+/* ── section ──────────────────────────────────────────────────────────── */
+.sec { margin-top:26px; }
+.sec-head { display:flex; align-items:center; gap:10px;
+            border-bottom:1px solid var(--line-2); padding-bottom:6px; margin-bottom:12px; }
+.sec-head .idx { font-family:var(--mono); font-size:10px; color:var(--accent); letter-spacing:.08em;
+                 padding:1px 5px; border:1px solid var(--accent-dim); border-radius:var(--r); }
+.sec-head h2 { font-size:13px; font-weight:600; margin:0; }
+.sec-head .note { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--ink-3); }
+
+/* ── 卡片 + 角部高光 ──────────────────────────────────────────────────── */
+.card { border:1px solid var(--hairline); border-radius:var(--r); background:var(--surface);
+        padding:12px 14px 10px; position:relative; isolation:isolate; }
+/* Linear 手法：只让左上一小段边框亮起来模拟单点光源。
+   比整圈 inset 高光精致，深色下也不会糊成一圈白边。 */
+.card::after {
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border:1px solid #ffffff0f; border-radius:inherit;
+  -webkit-mask: radial-gradient(17.18% 28.57% at 0 0, #000 0%, #0000 90%);
+          mask: radial-gradient(17.18% 28.57% at 0 0, #000 0%, #0000 90%);
+}
+.card-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+.card-head h3 { font-size:12px; font-weight:600; margin:0; }
+.card-head .sub { font-family:var(--mono); font-size:10.5px; color:var(--ink-3); }
+.card-head .tools { margin-left:auto; display:flex; gap:3px; }
+
+/* ── 指标切换按钮：选中态挂在 aria-pressed 上，不用额外 class ─────────── */
+.tools button {
+  font-family:var(--mono); font-size:10px; letter-spacing:.04em; padding:2px 7px; cursor:pointer;
+  background:transparent; color:var(--ink-3); border:1px solid var(--line-2); border-radius:var(--r);
+}
+.tools button:hover { color:var(--ink); border-color:var(--ink-3); }
+.tools button[aria-pressed="true"] { background:var(--accent-dim); color:var(--ink); border-color:var(--accent); }
+
+/* ── tooltip：坐在 recessed 层上，永不出容器（右边界由 JS 夹取） ───────── */
+.tip {
+  position:absolute; z-index:30; pointer-events:none; opacity:0; transition:opacity .16s var(--ease);
+  background:var(--recessed); border:1px solid var(--hairline); border-radius:var(--r);
+  padding:7px 9px; font-family:var(--mono); font-size:10.5px; min-width:180px;
+  font-variant-numeric:tabular-nums slashed-zero; color:var(--ink-2);
+}
+.tip .t { color:var(--ink); margin-bottom:4px; }
+.tip .r { display:flex; gap:10px; line-height:1.65; }
+.tip .r .n { margin-left:auto; color:var(--ink); }
+
+/* ── 矩阵/热力表：格子之间留缝，不画表格线 ───────────────────────────── */
+.mx-wrap { overflow-x:auto; }
+table.mx { border-collapse:separate; border-spacing:2px; font-family:var(--mono); font-size:10px; }
+table.mx th { font-weight:500; font-size:9.5px; color:var(--ink-3); letter-spacing:.05em;
+              padding:0 4px; white-space:nowrap; }
+table.mx th.col { height:96px; vertical-align:bottom; padding-bottom:5px; }
+table.mx th.col div { writing-mode:vertical-rl; transform:rotate(180deg); text-align:left; }
+table.mx th.row { text-align:left; padding-right:8px; color:var(--ink-2); font-size:10px; }
+table.mx td { width:30px; height:26px; text-align:center; border-radius:1px;
+              background:var(--surface-2); color:var(--ink-3); font-size:9px;
+              border:1px solid transparent; cursor:default; }
+table.mx td.on { color:var(--ink); }
+table.mx td:hover { border-color:var(--ink-2); }
+/* 空态 = 斜纹；有流量但值为 0 显示 "·" —— 「0」和「没有」必须长得不一样 */
+table.mx td.empty { background:var(--recessed);
+  background-image:repeating-linear-gradient(315deg, transparent 0 3px, #ffffff08 3px 4px); }
+
+/* ── 图例 / 色阶条 ────────────────────────────────────────────────────── */
+.mx-legend { display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.ramp { display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9.5px; color:var(--ink-3); }
+.ramp .steps { display:flex; }
+.ramp .steps i { width:16px; height:9px; display:block; }
+
+/* ── 水位条：fill 用状态色 .55，超限叠 45° 斜纹 ───────────────────────── */
+.cap { display:grid; grid-template-columns:200px 96px 1fr 132px; gap:0 12px; align-items:center;
+       padding:5px 8px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:10.5px; }
+.cap:hover { background:var(--surface-2); }
+.cap .who { color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cap .who b { color:var(--ink); font-weight:500; }
+.cap .mt { color:var(--ink-3); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; }
+.cap .track { position:relative; height:14px; background:var(--recessed);
+              border:1px solid var(--line); border-radius:1px; overflow:hidden; }
+.cap .fill { position:absolute; left:0; top:0; bottom:0; }
+.cap .over { position:absolute; top:0; bottom:0; opacity:.75;
+             background:repeating-linear-gradient(45deg, var(--critical) 0 4px, transparent 4px 8px); }
+.cap .num { text-align:right; color:var(--ink-2); font-variant-numeric:tabular-nums slashed-zero; }
+.cap .num b { color:var(--ink); font-weight:500; }
+.caphead { display:grid; grid-template-columns:200px 96px 1fr 132px; gap:0 12px;
+           padding:0 8px 5px; border-bottom:1px solid var(--line-2);
+           font-family:var(--mono); font-size:9.5px; letter-spacing:.08em;
+           text-transform:uppercase; color:var(--ink-3); }
+.caphead .num { text-align:right; }
+
+/* ── 变更时间轴：方点不是圆点，新的在上 ──────────────────────────────── */
+.chg { display:grid; grid-template-columns:118px 10px 1fr; gap:0 10px;
+       font-family:var(--mono); font-size:10.5px; }
+.chg .when { color:var(--ink-3); text-align:right; padding-top:7px; }
+.chg .rail { position:relative; }
+.chg .rail::before { content:""; position:absolute; left:4px; top:0; bottom:0; width:1px; background:var(--line-2); }
+.chg .rail i { position:absolute; left:1px; top:10px; width:7px; height:7px; border-radius:1px; background:var(--accent); }
+.chg .body { padding:6px 0 10px; color:var(--ink-2); }
+.chg .body .h { color:var(--ink); }
+.chg .body .note { color:var(--ink-3); font-size:10px; line-height:1.65; margin-top:2px; }
+.chg .tag { display:inline-block; font-size:9.5px; padding:0 5px; border:1px solid var(--line-2);
+            border-radius:1px; color:var(--ink-3); margin-right:6px; }
+
+/* ── 页脚 / 焦点 ──────────────────────────────────────────────────────── */
+.foot { margin-top:30px; padding-top:12px; border-top:1px solid var(--line);
+        font-family:var(--mono); font-size:10.5px; color:var(--ink-3); line-height:1.7; }
+:where(button,a,[tabindex]):focus-visible { outline:1px solid var(--accent); outline-offset:2px; }

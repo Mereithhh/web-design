@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>薄物 · 树叶标本卡</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#dfdfd5;color:#293930}
+main{display:grid;grid-template-columns:28% 1fr;min-height:max(100svh,560px);align-items:center;gap:4%;max-width:1490px;margin:auto;padding:5vw;overflow:hidden}
+h1{font:normal 52px "Songti SC",serif;letter-spacing:.095em}
+small{font:12px Menlo,monospace;letter-spacing:.06em}
+article{margin:45px 0 20px;border-top:1px solid #273c35;padding-top:17px}
+h2{font-size:24px;font-weight:500;margin:4px 0 11px}
+p{font-size:15px;line-height:1.9;min-height:5.75em}
+nav button{border:1px solid #243b2f;border-radius:50%;width:44px;height:44px;margin-right:8px;font-size:23px}
+section{position:relative;height:min(58vw,74svh);min-height:380px;transform:rotate(-10deg);isolation:isolate}
+.card{background:#fffef3;position:absolute;width:43%;aspect-ratio: .685;top:19%;box-shadow:-6px 0 12px #12201016,2px 11px 26px #24392536,inset 0 0 4px #64572e34;transition:transform .5s,top .43s;display:grid;grid-template-rows:auto 1fr auto;text-align:left;padding:2% 2% 3%;border-radius:2%;transform:skewY(7deg)}
+.card[aria-pressed=true]{z-index:8;top:3%;transform:rotate(9deg) translateY(-6%);box-shadow:0 25px 38px #24392548}
+.card:hover,.card:focus-visible{z-index:9;transform:translateY(-7%) rotate(4deg)}
+.card i{font:italic clamp(13px,1.9vw,29px) Georgia,serif;margin-top:6%;border-top:1px solid;padding-top:6%}
+.card svg{align-self:center}
+.card small{font-size:clamp(10px,1.3vw,15px)}
+@media(max-width:720px){main{display:flex;flex-direction:column;justify-content:center;padding:36px 7vw;gap:15px}header{display:contents}section{order:1;width:min(100%,390px);height:75vw;min-height:233px;max-height:360px}h1{font-size:32px}article{order:2;margin:0;width:100%}h2{font-size:21px}p{min-height:3em;font-size:14px}nav{order:3;align-self:start}}
+</style>
+<main><header><h1>薄物</h1><small>HERBARIUM　/　VOL. 1</small>
+<article aria-live="polite"><small></small><h2></h2><p></p></article>
+<nav><button aria-label="上一张">←</button><button aria-label="下一张">→</button></nav></header>
+<section aria-label="叶片卡片"></section></main>
+<script>
+const specimens=[
+ ['竹','Bamboo','叶子修长，叶脉顺着长度方向排列。','#69804a',.26,.35],
+ ['榕','Banyan','革质的叶片有光泽，摸起来比看上去更厚。','#304e2d',.85,.84],
+ ['茶','Tea','仔细看叶缘，可以辨出一圈细小的锯齿。','#456843',.72,.76],
+ ['枇杷','Loquat','侧脉像展开的鱼骨，翻到背面可见浅色绒毛。','#9c6f31',.9,1.12],
+ ['柳','Willow','狭长的叶片略向一边弯曲，叶尖渐细。','#657143',.34,.72],
+ ['桂','Osmanthus','叶片在枝上成对生长，叶脉在背面凸起。','#3b6446',.64,.88]
+]
+const $=s=>document.querySelector(s)
+let current=2
+const deck=specimens.map(([cn,en,,color,width,bend],i)=>{
+ const b=document.createElement('button')
+ b.className='card';b.style.left=i*11.7+'%';b.setAttribute('aria-label',cn)
+ const points=Array.from({length:121},(_,j)=>{
+  const t=j/120,r=74*width*Math.sin(Math.PI*t)**bend*(i===2||i===3?1-.052*(j%2):1)
+  return [r,t*216+7,11*Math.sin(t*Math.PI)*(i%2?1:-1)]
+ })
+ const side=k=>points.map(([r,y,dx])=>[dx+k*r,y])
+ const path=[...side(-1),...side(1).reverse()].map(p=>p.join(',')).join(' ')
+ const veins=points.map(([r,y,dx],n)=>n%6===0?`<path d="M${dx-r*.9} ${y}L${dx} ${y+11}L${dx+r*.9} ${y}"/>`:'').join('')
+ b.innerHTML=`<small>№ 0${i+1}</small><svg viewBox="-100 0 200 260" aria-hidden="true">
+ <g transform="rotate(${i*6-17} 0 120)"><polygon fill="${color}" points="${path}"/>
+ <path d="M0 7 Q${i%2?22:-22} 126 0 248" stroke="#bfa962" stroke-width="2" fill="none"/>
+ <g stroke="#efeaad" stroke-width="1" fill="none" opacity=".65">${veins}</g></g></svg><i>${en}</i>`
+ b.onclick=()=>choose(i)
+ $('section').append(b);return b
+})
+function choose(i){
+ current=(i+deck.length)%deck.length
+ const [name,,desc]=specimens[current]
+ $('article small').textContent='0'+(current+1)+'　/　06'
+ $('h2').textContent=name;$('p').textContent=desc
+ deck.forEach((el,k)=>el.setAttribute('aria-pressed',k===current))
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>choose(current+(i?1:-1)))
+choose(current)
+</script>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听野 · 声景复核 · 离线演示</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{color-scheme:dark;--muted:#a4a3af;--accent:#ffb778}
+body{background:radial-gradient(ellipse at 50% 40%,#1b182170,transparent 72%),#0e0e11;color:#f8f8fa;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:0 6vw 34px}
+header,.row,nav,button{display:flex;align-items:center;gap:10px}
+header{height:72px;border-bottom:1px solid #ffffff1c}
+header b{font-size:18px;letter-spacing:.07em}
+header small{margin-left:auto}
+header small,p,time,.result,summary,footer{font-size:13px;color:var(--muted)}
+header span{color:#75737e;font:12px Menlo,monospace;letter-spacing:.15em}
+header svg{color:var(--accent)}
+h1{font-size:15px;font-weight:500;color:#cccad4;margin:30px 0 5px}
+.readout{display:flex;align-items:baseline;gap:9px}
+#total{font:500 58px/1.1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.05em}
+.readout small{font-size:15px;color:#aaa9b5}
+nav{margin-left:auto;align-self:center}
+nav button{justify-content:center;height:35px;width:35px;border:1px solid #ffffff30;background:#ffffff04;border-radius:50%;font-size:20px}
+nav button:hover,article button:hover{filter:brightness(1.22)}
+nav button:disabled{opacity:.25}
+time{color:#fff;font:15px Menlo,monospace}
+figure{position:relative;margin:20px 0 0}
+#plot{width:100%;height:clamp(150px,25vh,260px);display:block;overflow:visible}
+#hour{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #fff;outline-offset:6px}
+.axis{display:flex;justify-content:space-between;padding-top:8px;color:#94939f;font:11px Menlo,monospace}
+.legend{display:flex;gap:32px;margin:20px 0 27px}
+.legend span{display:flex;align-items:center;gap:7px;color:#bfbfc8;font-size:14px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.legend b{font-weight:500;color:#fff}
+article{width:min(100%,540px);padding:0 18px;background:linear-gradient(120deg,#25252b,#1b1b21);border:1px solid #ffffff21;box-shadow:0 16px 32px -12px #0009,inset 0 1px #ffffff0b;border-radius:21px;margin:auto;transition:width .32s ease,border-radius .32s ease}
+article.folded{width:min(100%,310px);border-radius:34px}
+#island{width:100%;min-height:56px;white-space:nowrap;font-size:15px;font-weight:550;text-align:left}
+#island svg{flex-shrink:0}
+#state{font-weight:400;margin-left:auto;color:var(--accent);font-size:13px}
+#island[aria-expanded=false] .chevron{transform:rotate(180deg)}
+#body{padding:0 0 15px}
+@media(prefers-reduced-motion:no-preference){
+ #body:not([hidden]){animation:appear .24s ease-out}
+ @keyframes appear{from{opacity:0;transform:translateY(-4px)}}
+}
+summary{cursor:pointer;padding:4px 0 8px}
+summary:focus-visible{outline-offset:1px}#evidence{border-left:2px solid #78717e;padding-left:11px;margin:3px 0 13px;line-height:1.7}
+#question{font-size:15px;line-height:1.6;font-weight:450;margin:3px 0 14px;text-wrap:pretty}
+.actions{display:flex;gap:9px}
+.actions button{background:#39393f;color:white;border-radius:10px;min-height:38px;font-size:14px;flex:1;justify-content:center}
+.actions #accept{background:#ffbf8a;color:#22160c;font-weight:550}
+footer{text-align:center;margin-top:16px;color:#94939f;font-size:12px}
+@media(max-width:640px){
+ main{padding:0 5vw 24px}header{height:57px}header span{display:none}
+ h1{margin:23px 0 8px}#total{font-size:46px}nav{gap:7px}time{font-size:14px}
+ .legend{justify-content:space-between;gap:6px;margin:17px 0 25px}
+ .legend span{font-size:13px;gap:5px}article{padding:0 14px}
+ .axis{font-size:10px}#plot{height:clamp(142px,22vh,195px)}
+ #question{font-size:14px}#island{min-height:52px}.actions button{min-height:42px}
+}
+</style>
+<main>
+<header><svg aria-hidden="true" width="32" height="30" viewBox="0 0 32 30"><path d="M2 13v5m5-9v13m5-19v24m5-18v12m5-16v20m5-13v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>听野</b><span>FIELD AUDIO</span><small>鹭湾站　/　示例数据</small></header>
+<h1>夜间录音 · 每小时片段数</h1>
+<div class="readout"><b id="total"></b><small>段</small><nav aria-label="选择录音时段">
+<button id="back" aria-label="前一小时">‹</button><time></time><button id="forward" aria-label="后一小时">›</button>
+</nav></div>
+<figure>
+<svg id="plot" aria-hidden="true" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
+<input id="hour" type="range" min="0" max="12" value="8" aria-label="查看每小时的分类统计">
+</figure>
+<div class="axis" aria-hidden="true"><span>18:00</span><span>20:00</span><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span></div>
+<div class="legend">
+<span><i style="background:#ffb06b"></i>鸟鸣 <b></b></span>
+<span><i style="background:#da8bd9"></i>虫鸣 <b></b></span>
+<span><i style="background:#888aff"></i>待辨 <b></b></span>
+</div>
+<article>
+<button id="island" aria-expanded="true" aria-controls="body">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g fill="#ffc593" id="dots"></g></svg>声纹助手
+<span id="state" aria-live="polite">等你复核</span>
+<svg class="chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="m3 10 5-5 5 5" fill="none" stroke="#aaa9b5" stroke-width="1.65"/></svg>
+</button>
+<div id="body">
+<details><summary>查看依据 · 3 段相似录音</summary>
+<p id="evidence">02:06、02:18 和 02:43 的录音都有连续两声短鸣，与本站的鸟鸣样本相似。风声干扰较强，建议人工复核。</p></details>
+<h2 id="question">将 02:00 时段的 3 段待辨录音归入鸟鸣？</h2>
+<div class="actions"><button id="keep">保留待辨</button><button id="accept">归入鸟鸣</button><button id="undo" hidden>撤销本次选择</button></div>
+</div>
+</article>
+<footer>本地模拟 · 选择仅在当前页面生效</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const hour=$('#hour'), plot=$('#plot'), fields=document.querySelectorAll('.legend b')
+const raw=[[27,22,9],[46,31,11],[35,54,14],[19,32,8],[24,41,12],[12,49,8],[8,34,6],[20,47,11],[54,36,12],[31,25,8],[28,21,5],[75,21,12],[96,14,7]]
+const palette=['#ffb06b','#da8bd9','#888aff']
+const clock=i=>String((i+18)%24).padStart(2,'0')+':00'
+let choice='pending'
+function read(i){
+ const [bird,insect,unknown]=raw[i]
+ const n=i===8&&choice==='accepted'?3:0
+ return [bird+n,insect,unknown-n]
+}
+function render(){
+ const i=Number(hour.value),vals=read(i),total=vals.reduce((a,b)=>a+b)
+ $('time').textContent=clock(i)
+ $('#total').textContent=total
+ fields.forEach((f,j)=>f.textContent=vals[j])
+ hour.setAttribute('aria-valuetext',clock(i)+'，共 '+total+' 段，鸟鸣 '+vals[0]+'，虫鸣 '+vals[1]+'，待辨 '+vals[2])
+ $('#back').disabled=i===0;$('#forward').disabled=i===12
+ const layers=[0,1,2].map(k=>raw.map((_,j)=>200-read(j).slice(k).reduce((a,b)=>a+b)*1.55))
+ let svg='<defs>'
+ palette.forEach((color,k)=>{
+  svg+=`<linearGradient id="layer${k}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".85"/><stop offset="1" stop-color="${color}" stop-opacity=".17"/></linearGradient>`
+ })
+ svg+='</defs>'
+ for(let j=0;j<=12;j++)svg+=`<path d="M${50*j} 0V200" stroke="#ffffff10" vector-effect="non-scaling-stroke"/>`
+ const curve=(points,reverse=false)=>{
+  const start=reverse?12:0,dir=reverse?-1:1
+  let d=(reverse?'L':'M')+start*50+' '+points[start]
+  for(let j=start;j!==12-start;j+=dir){
+   const mid=50*j+dir*25
+   d+=`C${mid} ${points[j]} ${mid} ${points[j+dir]} ${(j+dir)*50} ${points[j+dir]}`
+  }
+  return d
+ }
+ layers.forEach((points,k)=>{
+  const line=curve(points)
+  const edge=k===2?'L600 200H0':curve(layers[k+1],true)
+  svg+=`<path d="${line+edge}Z" fill="url(#layer${k})"/><path d="${line}" fill="none" stroke="${palette[k]}" stroke-width="1.65" vector-effect="non-scaling-stroke"/>`
+ })
+ const w=plot.clientWidth||600,h=plot.clientHeight||200
+ svg+=`<path d="M${50*i} 0V200" stroke="#fff9" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`
+ layers.forEach((points,k)=>svg+=`<ellipse cx="${50*i}" cy="${points[i]}" rx="${2500/w}" ry="${840/h}" fill="${palette[k]}" stroke="#18171e" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`)
+ plot.innerHTML=svg
+}
+function select(index){hour.value=index;render()}
+hour.oninput=render
+hour.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||e.buttons)return
+ const box=hour.getBoundingClientRect()
+ const index=Math.round((e.clientX-box.left)/box.width*12)
+ if(index!==Number(hour.value))select(index)
+}
+$('#back').onclick=()=>select(Number(hour.value)-1)
+$('#forward').onclick=()=>select(Number(hour.value)+1)
+$('#island').onclick=()=>{
+ const closed=$('article').classList.toggle('folded')
+ $('#island').setAttribute('aria-expanded',!closed)
+ $('#body').hidden=closed
+}
+function decide(next){
+ choice=next
+ const pending=choice==='pending',accepted=choice==='accepted'
+ $('#state').textContent=pending?'等你复核':accepted?'已归入鸟鸣':'已保留待辨'
+ $('#question').textContent=pending?'将 02:00 时段的 3 段待辨录音归入鸟鸣？':accepted?'02:00 的鸟鸣增加 3 段，待辨减少 3 段，总数不变。':'02:00 的 3 段录音仍保留为待辨。'
+ $('#accept').hidden=$('#keep').hidden=!pending
+ $('#undo').hidden=pending
+ select(8)
+ $(pending?'#keep':'#undo').focus({preventScroll:true})
+}
+$('#keep').onclick=()=>decide('kept')
+$('#accept').onclick=()=>decide('accepted')
+$('#undo').onclick=()=>decide('pending')
+$('#dots').innerHTML=Array.from({length:25},(_,i)=>`<circle cx="${3+i%5*4}" cy="${3+Math.floor(i/5)*4}" r="${[.35,.75,1.2,.75,.35,.8,1.25,1.4,1.25,.8,1.2,1.4,.55,1.4,1.2,.8,1.25,1.4,1.25,.8,.35,.75,1.2,.75,.35][i]}"/>`).join('')
+render()
+new ResizeObserver(render).observe(plot)
+</script>
+</html>

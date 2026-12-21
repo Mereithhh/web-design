@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>余波 · 水下诗刊</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#0d27ab;color:#f2f6e2}
+main{position:relative;min-height:max(100svh,520px);display:grid;grid-template-rows:auto 1fr auto;margin:auto}
+header,footer{padding:20px 4.5vw;font-size:14px}
+header{font-weight:600;border-bottom:1px solid #ffffff58}
+section{position:relative;overflow:hidden;cursor:crosshair;touch-action:pan-y;min-height:330px}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+b{font-size:21px;letter-spacing:.2em}
+.mono{font-size:12px}
+footer{border-top:1px solid #ffffff58}
+button{border-radius:50%;width:60px;height:60px;color:#14289c;background:#f1f4da;font-size:15px;flex-shrink:0}
+p{letter-spacing:.05em}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:620px){footer span{display:none}header,footer{padding:15px 6%}b{font-size:18px}p{font-size:13px}}
+</style>
+<main>
+<header class="row"><b>余波</b><span class="mono">A JOURNAL OF WATER　/　09</span></header>
+<section><h1>Undertow　水面之下，另一种时间。</h1><canvas aria-hidden="true"></canvas></section>
+<footer class="row"><p>划过水面，让字随涟漪散开。</p><span class="mono">UNDER THE SURFACE　•　POETRY</span><button>落雨</button></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),out=canvas.getContext('2d'),plate=document.createElement('canvas'),g=plate.getContext('2d')
+const low=matchMedia('(prefers-reduced-motion: reduce)')
+let w,h,scale,source,frame,raf=0,waves=[]
+function typeset(){
+ scale=Math.min(1.6,devicePixelRatio,1500/canvas.clientWidth)
+ w=canvas.width=plate.width=Math.round(canvas.clientWidth*scale)
+ h=canvas.height=plate.height=Math.round(canvas.clientHeight*scale)
+ const phone=w<h,unit=Math.min(w,h)
+ g.fillStyle='#0d27ab';g.fillRect(0,0,w,h)
+ g.lineWidth=scale*.85
+ for(let i=0;i<86;i++){
+  g.beginPath()
+  for(let x=0;x<=w+4;x+=4){
+   const u=x/w
+   const y=h*(.64+i*.004+.135*Math.sin(6*u+.02*i)+.075*Math.cos(11*u+.032*i)+.048*Math.sin(4*u-.026*i))
+   g.lineTo(x,y)
+  }
+  g.strokeStyle=`rgba(160,234,255,${.84-i*.006})`;g.stroke()
+ }
+ g.fillStyle='#f4f7de';g.textAlign='center';g.textBaseline='middle'
+ g.font=`italic ${Math.min(w*(phone?.338:.219),h*.5)}px Georgia,serif`
+ if(phone){g.fillText('Under',w*.49,h*.27,w*.91);g.fillText('tow',w*.57,h*.46,w*.86)}
+ else g.fillText('Undertow',w*.49,h*.418,w*.93)
+ g.font=`${Math.max(14*scale,unit*.033)}px "Songti SC",serif`
+ g.fillText('水 面 之 下 ， 另 一 种 时 间 。',w/2,h*.12)
+ source=g.getImageData(0,0,w,h)
+ frame=g.createImageData(w,h);waves=[]
+ out.drawImage(plate,0,0)
+}
+// Read the undistorted plate every time. No drift or cumulative blur.
+function draw(t){
+ raf=0
+ const a=source.data,b=frame.data
+ b.set(a)
+ waves=waves.filter(v=>t-v.time<1350)
+ for(const wave of waves){
+  const {x,y,time}=wave,age=Math.max(0,(t-time)/1350)
+  const radius=Math.min(w*.53,h*.63),reach=Math.ceil(radius*Math.min(1,.54+age))
+  for(let j=Math.max(0,y-reach);j<Math.min(h,y+reach);j++)for(let i=Math.max(0,x-reach);i<Math.min(w,x+reach);i++){
+   const dx=i-x,dy=j-y,d=Math.sqrt(dx*dx+dy*dy),u=d/radius
+   if(u>=1||u>age+.54)continue
+   const f=Math.sin((u-age)*24)*(1-age)**2*(1-u)**2*1.22
+   const sx=Math.max(0,Math.min(w-1,Math.round(i+dx*f))),sy=Math.max(0,Math.min(h-1,Math.round(j+dy*f)))
+   const dst=4*(j*w+i),src=4*(sy*w+sx)
+   b[dst]=a[src];b[dst+1]=a[src+1]+Math.abs(f)*78;b[dst+2]=a[src+2]+Math.abs(f)*60
+  }
+ }
+ out.putImageData(frame,0,0)
+ if(waves.length&&!low.matches&&!document.hidden)raf=requestAnimationFrame(draw)
+}
+function drop(x,y){
+ if(low.matches){
+  out.drawImage(plate,0,0);out.strokeStyle='#a4faff';out.lineWidth=2*scale
+  for(let r of [18,41,74]){out.beginPath();out.arc(x,y,r*scale,0,7);out.stroke()}
+  return
+ }
+ waves.push({x:Math.round(x),y:Math.round(y),time:performance.now()})
+ if(waves.length>2)waves.shift()
+ if(!raf)raf=requestAnimationFrame(draw)
+}
+canvas.onpointerdown=canvas.onpointermove=e=>{
+ if(e.type==='pointermove'&&(low.matches||performance.now()-(waves.at(-1)?.time??-100)<65))return
+ drop(e.offsetX*scale,e.offsetY*scale)
+}
+let count=0
+document.querySelector('button').onclick=()=>drop(w*(.36+.14*(count++%3)),h*.42)
+low.onchange=typeset
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;typeset()}})
+new ResizeObserver(()=>{
+ if(w!==Math.round(canvas.clientWidth*scale)||h!==Math.round(canvas.clientHeight*scale))typeset()
+}).observe(canvas)
+typeset()
+</script>
+</html>

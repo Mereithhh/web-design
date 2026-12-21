@@ -1,0 +1,14 @@
+*{box-sizing:border-box}
+:root{font:16px/1.55 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body,h1,h2,h3,p,figure,ul,ol,dl,dd,fieldset{margin:0;padding:0}
+button,input,select{font:inherit;color:inherit;accent-color:currentColor}
+button{padding:0;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+button:disabled{cursor:default;opacity:.45}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+[hidden]{display:none!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.serif{font-family:Georgia,"Times New Roman","Songti SC",STSong,serif}
+.mono{font-family:Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

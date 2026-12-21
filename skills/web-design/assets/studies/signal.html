@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>远耳 · 射电观测海报</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#efece1;color:#1a1a1a}
+main{position:relative;max-width:1600px;margin:auto;padding:3vw 4.5vw;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;align-content:space-between;gap:15px}
+main:before{content:"";position:absolute;inset:0;background:radial-gradient(#35323f44 .65px,transparent .9px) 0 0/5px 5px;z-index:-1}
+header{font-size:14px;letter-spacing:.08em;border-block:2px solid;padding:9px 0}
+#art{min-height:430px;height:65svh;position:relative;overflow:hidden}
+h1{font:1000 clamp(88px,17vw,256px)/.77 Arial;letter-spacing:-.097em;transform:scaleX(.85);transform-origin:left}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#grid{stroke-width:.7}
+#form{transition:transform .35s;transform-origin:530px 230px}
+aside{padding:10px 10px 0 0;position:absolute;bottom:0;left:0;width:27%;min-width:218px}
+b{font-size:26px;line-height:1.15}
+p{margin-top:13px;font-size:14px;max-width:16em}
+footer{border-top:8px solid #191919;padding-top:17px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+input{accent-color:#6b4bff;width:40%;flex:1}
+label{font:13px Menlo,monospace}
+output{min-width:7em;font-weight:bold}
+@media(max-width:650px){#art{height:68svh}main{padding:6vw}header{font-size:11px}header span{display:none}svg{height:75%;width:140%;left:-29%;top:14%}aside{width:100%}p{max-width:100%;margin-top:6px}h1{font-size:25vw}b{font-size:21px}footer{gap:8px}footer label{font-size:12px}output{font-size:14px}}
+</style>
+<main><header class="row">远耳　/　夜间观测会 <span class="mono">RADIO OBSERVATORY</span> NO. 028</header>
+<div id="art"><h1>FAR<br>EAR.</h1>
+<svg viewBox="0 0 880 490" aria-label="射电望远镜天线的网格示意图">
+<g id="rings" fill="none" stroke="#8363ff" stroke-width="13"></g>
+<g id="form" transform="rotate(-25 530 230)" stroke="#111" stroke-width="1">
+<path d="M312 216Q530 552 748 216" fill="#c9c6bc"/>
+<g id="grid"></g>
+<ellipse cx="530" cy="216" rx="218" ry="82" fill="#fffdf0"/>
+<g id="mesh" fill="none"></g>
+<path d="M312 216L530 45L748 216M530 45V298M531 45L387 276M530 45L656 149" fill="none" stroke-width="3"/>
+<rect x="518" y="28" width="24" height="38" fill="#111"/><circle cx="530" cy="28" r="8" fill="#ff5c26"/>
+</g></svg>
+<aside><b id="target"></b><p>调整仰角，让接收天线指向不同的夜空区域。</p></aside></div>
+<footer><label for="angle">仰角　/　EL</label><input type="range" min="5" max="85" id="angle" value="42"><output class="mono"></output></footer></main>
+<script>
+const $=s=>document.querySelector(s),range=$('#angle')
+function repeat(n,fn){return Array.from({length:n},(_,i)=>fn(i)).join('')}
+$('#rings').innerHTML=repeat(11,i=>`<ellipse cx="640" cy="215" rx="${243+i*23}" ry="${149+i*22}" transform="rotate(-34 640 215)"/>`)
+$('#grid').innerHTML=repeat(31,i=>`<path d="M${312+i*14.52} 216Q${421+i*7.26} 384 530 384" fill="none"/>`)
+$('#mesh').innerHTML=repeat(14,i=>`<ellipse cx="530" cy="216" rx="${218-i*15}" ry="${82-i*5.7}"/>`)+repeat(45,i=>`<path d="M530 216L${530+218*Math.cos(i*6.283/45)} ${216+82*Math.sin(i*6.283/45)}"/>`)
+function orient(){
+ const n=+range.value
+ $('#form').style.transform=`rotate(${(n-90)*.55}deg)`
+ $('output').textContent=String(n).padStart(2,'0')+'° / 90°'
+ $('#target').textContent=n<30?'低空　Horizon':n<65?'中天　Mid-sky':'近天顶　Zenith'
+}
+range.oninput=orient;orient()
+</script>
+</html>

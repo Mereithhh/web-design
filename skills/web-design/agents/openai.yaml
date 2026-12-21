@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Design"
+  short_description: "用可交互的网页案例设计、改版和评审网站，核对手机与桌面体验"
+  default_prompt: "用 $web-design 为我的活动页挑选适合的参考，做出能在手机和桌面上选场次的网页。"
